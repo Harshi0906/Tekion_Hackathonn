@@ -1,6 +1,6 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit'
 
-export type UserRole = 'admin' | 'sales' | 'service'
+export type UserRole = 'admin' | 'sales' | 'service' | 'customer'
 
 interface User {
     id: string

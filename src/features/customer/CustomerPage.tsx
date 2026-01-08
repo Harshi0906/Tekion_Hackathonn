@@ -1,5 +1,5 @@
 import { useParams } from 'react-router-dom'
-import { Car, Phone, Mail, MapPin, Calendar, ShieldCheck, History } from 'lucide-react'
+import { Car, Phone, Mail, MapPin, Calendar, History } from 'lucide-react'
 
 const CustomerPage = () => {
     const { id } = useParams()

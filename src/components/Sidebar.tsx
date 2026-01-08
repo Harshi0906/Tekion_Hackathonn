@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom'
-import { LayoutDashboard, Users, UserCircle, Workflow, Wrench, Settings, LogOut } from 'lucide-react'
+import { LayoutDashboard, Users, Workflow, Wrench, Settings, LogOut } from 'lucide-react'
 import { useDispatch } from 'react-redux'
 import { logout } from '../features/auth/authSlice'
 
