@@ -81,10 +81,10 @@ const LoginPage = () => {
                         transition={{ delay: 0.5 }}
                     >
                         <div className="flex items-center gap-3 mb-6">
-                            <div className="p-3 bg-white/10 backdrop-blur-md rounded-xl border border-white/20">
-                                <Car className="w-8 h-8 text-white" />
-                            </div>
-                            <span className="text-3xl font-bold text-white tracking-tight">Teko<span className="font-light text-indigo-400">Auto</span></span>
+                            <Car className="w-8 h-8 text-white" />
+                            <span className="text-3xl font-bold text-white tracking-wide">
+                                TEKO<span className="font-normal opacity-80">AUTO</span>
+                            </span>
                         </div>
                         <h1 className="text-5xl font-bold text-white mb-6 leading-tight">
                             Experience the Future <br /> of <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-cyan-400">Automotive Excellence</span>
