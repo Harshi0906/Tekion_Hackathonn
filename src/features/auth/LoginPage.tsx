@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react';
 import { useDispatch } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useGoogleLogin } from '@react-oauth/google';
+import axios from 'axios';
 import { Mail, Lock, Car } from 'lucide-react';
 import { login } from './authSlice';
 import { PremiumButton } from '../../components/ui/PremiumButton';
@@ -51,6 +53,32 @@ const LoginPage = () => {
             setIsLoading(false);
         }, 1000);
     };
+
+    const handleGoogleLogin = useGoogleLogin({
+        onSuccess: async (tokenResponse) => {
+            try {
+                setIsLoading(true);
+                const userInfo = await axios.get(
+                    'https://www.googleapis.com/oauth2/v3/userinfo',
+                    { headers: { Authorization: `Bearer ${tokenResponse.access_token}` } }
+                );
+
+                dispatch(login({
+                    id: userInfo.data.sub,
+                    name: userInfo.data.name,
+                    email: userInfo.data.email,
+                    role: 'customer' // Default role for Google Sign Up
+                }));
+
+                navigate('/customer-portal');
+            } catch (error) {
+                console.error('Google Sign In Failed', error);
+            } finally {
+                setIsLoading(false);
+            }
+        },
+        onError: () => console.log('Google Sign In Failed'),
+    });
 
     return (
         <div className="flex h-screen w-full overflow-hidden bg-slate-950">
@@ -193,7 +221,7 @@ const LoginPage = () => {
                     </div>
 
                     <div className="grid grid-cols-1 gap-3">
-                        <button className="flex items-center justify-center px-4 py-3 border border-slate-200 dark:border-slate-800 rounded-xl bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors group">
+                        <button type="button" onClick={() => handleGoogleLogin()} className="flex items-center justify-center px-4 py-3 border border-slate-200 dark:border-slate-800 rounded-xl bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors group">
                             <svg className="h-5 w-5 mr-3 group-hover:text-indigo-500 transition-colors" fill="currentColor" viewBox="0 0 24 24">
                                 <path d="M12.545,10.239v3.821h5.445c-0.712,2.315-2.647,3.972-5.445,3.972c-3.332,0-6.033-2.701-6.033-6.032s2.701-6.032,6.033-6.032c1.498,0,2.866,0.549,3.921,1.453l2.814-2.814C17.503,2.988,15.139,2,12.545,2C7.021,2,2.543,6.477,2.543,12s4.478,10,10.002,10c8.396,0,10.249-7.85,9.426-11.748L12.545,10.239z" />
                             </svg>
