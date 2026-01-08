@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Star, X, Gauge, Zap, Battery, ChevronLeft, ChevronRight, Heart, Calendar, Search } from 'lucide-react';
 import { useDispatch, useSelector } from 'react-redux';
@@ -30,7 +31,7 @@ const generateCars = () => {
         {
             name: 'Mercedes EQS',
             price: 104400,
-            baseImage: 'https://images.unsplash.com/photo-1620891549027-9426c61d5a89?auto=format&fit=crop&q=80&w=800',
+            baseImage: 'https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?auto=format&fit=crop&q=80&w=800',
             rating: 4.7,
             specs: { range: '350 mi', acceleration: '4.1s', topSpeed: '130 mph' },
             description: "S-Class luxury with electric architecture."
@@ -46,7 +47,7 @@ const generateCars = () => {
         {
             name: 'BMW i4 M50',
             price: 69900,
-            baseImage: 'https://images.unsplash.com/photo-1617788138017-80ad40651399?auto=format&fit=crop&q=80&w=800', // Placeholder
+            baseImage: 'https://images.unsplash.com/photo-1617788138017-80ad40651399?auto=format&fit=crop&q=80&w=800',
             rating: 4.6,
             specs: { range: '270 mi', acceleration: '3.7s', topSpeed: '140 mph' },
             description: "The first purely electric Gran Coupé from BMW M."
@@ -54,23 +55,23 @@ const generateCars = () => {
         {
             name: 'Lucid Air Dream',
             price: 169000,
-            baseImage: 'https://images.unsplash.com/photo-1617042858100-36de91cc308a?auto=format&fit=crop&q=80&w=800', // Placeholder
+            baseImage: 'https://images.unsplash.com/photo-1590362891991-f776e747a588?auto=format&fit=crop&q=80&w=800',
             rating: 4.9,
             specs: { range: '520 mi', acceleration: '2.5s', topSpeed: '168 mph' },
             description: "Longest range, fastest charging luxury electric car in the world."
         }
     ];
 
-    return Array.from({ length: 30 }).map((_, i) => {
+    return Array.from({ length: 12 }).map((_, i) => {
         const base = baseCars[i % baseCars.length];
         return {
             id: i + 1,
-            name: `${base.name} ${i > 5 ? `Mk${Math.floor(i / 6) + 1}` : ''}`,
+            name: `${base.name} ${i >= baseCars.length ? '(Certified Pre-Owned)' : ''}`,
             price: `$${(base.price + (i * 1000)).toLocaleString()}`,
             images: [
                 base.baseImage,
-                'https://images.unsplash.com/photo-1611821064430-0d41049a6687?auto=format&fit=crop&q=80&w=800',
-                'https://images.unsplash.com/photo-1541348263662-e068662d82af?auto=format&fit=crop&q=80&w=800'
+                'https://images.unsplash.com/photo-1542282088-72c9c27ed0cd?auto=format&fit=crop&q=80&w=800',
+                'https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&q=80&w=800'
             ],
             rating: base.rating,
             specs: base.specs,
@@ -83,6 +84,7 @@ const cars = generateCars();
 
 const RecommendationPage = () => {
     const dispatch = useDispatch();
+    const navigate = useNavigate();
     const wishlistItems = useSelector((state: RootState) => state.wishlist.items);
 
     // UI States
@@ -172,8 +174,8 @@ const RecommendationPage = () => {
                                     <button
                                         onClick={(e) => handleWishlist(car, e)}
                                         className={`p-2 rounded-full backdrop-blur-md shadow-lg transition-colors ${isWishlisted(car.id)
-                                                ? 'bg-rose-500 text-white'
-                                                : 'bg-white/90 text-slate-400 hover:text-rose-500'
+                                            ? 'bg-rose-500 text-white'
+                                            : 'bg-white/90 text-slate-400 hover:text-rose-500'
                                             }`}
                                     >
                                         <Heart className={`w-4 h-4 ${isWishlisted(car.id) ? 'fill-current' : ''}`} />
@@ -319,11 +321,18 @@ const RecommendationPage = () => {
                                             <Calendar className="w-4 h-4 mr-2" />
                                             Schedule Visit
                                         </PremiumButton>
+                                        <PremiumButton className="flex-1 py-4 bg-emerald-600 hover:bg-emerald-700 border-emerald-500 shadow-emerald-500/20"
+                                            onClick={() => {
+                                                navigate(`payment/${selectedCar.id}`, { state: { car: selectedCar } });
+                                            }}
+                                        >
+                                            Buy Now
+                                        </PremiumButton>
                                         <button
                                             onClick={(e) => handleWishlist(selectedCar, e)}
                                             className={`p-4 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-rose-500/50 group transition-all ${isWishlisted(selectedCar.id)
-                                                    ? 'bg-rose-50 dark:bg-rose-900/20 text-rose-500'
-                                                    : 'hover:bg-rose-50 dark:hover:bg-rose-900/10'
+                                                ? 'bg-rose-50 dark:bg-rose-900/20 text-rose-500'
+                                                : 'hover:bg-rose-50 dark:hover:bg-rose-900/10'
                                                 }`}
                                         >
                                             <Heart className={`w-6 h-6 ${isWishlisted(selectedCar.id) ? 'fill-current text-rose-500' : 'text-slate-400 group-hover:text-rose-500'}`} />
