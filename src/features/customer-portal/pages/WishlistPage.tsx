@@ -19,7 +19,7 @@ const WishlistPage = () => {
     return (
         <div className="max-w-7xl mx-auto">
             <div className="flex justify-between items-center mb-8">
-                <h2 className="text-3xl font-bold text-slate-900 dark:text-white flex items-center gap-3">
+                <h2 className="text-3xl font-bold text-slate-900  flex items-center gap-3">
                     <Heart className="w-8 h-8 text-rose-500 fill-rose-500" />
                     Your Wishlist
                 </h2>
@@ -35,7 +35,7 @@ const WishlistPage = () => {
                     <motion.div
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
-                        className="text-center py-32 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800"
+                        className="text-center py-32 bg-white  rounded-2xl border border-slate-200 "
                     >
                         <Heart className="w-16 h-16 text-slate-300 mx-auto mb-4" />
                         <p className="text-xl text-slate-500 mb-6">Your wishlist is empty.</p>
@@ -68,8 +68,8 @@ const WishlistPage = () => {
                                     </div>
 
                                     <div className="p-6 flex flex-col flex-grow">
-                                        <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2">{item.name}</h3>
-                                        <p className="text-2xl font-bold text-indigo-600 dark:text-indigo-400 mb-6">{item.price}</p>
+                                        <h3 className="text-xl font-bold text-slate-900  mb-2">{item.name}</h3>
+                                        <p className="text-2xl font-bold text-indigo-600  mb-6">{item.price}</p>
 
                                         <div className="mt-auto grid grid-cols-2 gap-3">
                                             <PremiumButton onClick={() => alert("Booking functionality coming soon!")} className="col-span-2">
