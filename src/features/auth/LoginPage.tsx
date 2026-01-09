@@ -1,19 +1,39 @@
 import { useState, useEffect } from 'react';
-import { useDispatch } from 'react-redux';
-import { useNavigate } from 'react-router-dom';
+import { useDispatch, useSelector } from 'react-redux';
+import { RootState } from '../../store';
+import { useNavigate, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
+import { GoogleLogin } from '@react-oauth/google';
 import { Mail, Lock, Car } from 'lucide-react';
-import { login } from './authSlice';
+import { loginUser, loginWithGoogle } from './authSlice';
+import { AppDispatch } from '../../store';
 import { PremiumButton } from '../../components/ui/PremiumButton';
 
 const LoginPage = () => {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
-    const [isLoading, setIsLoading] = useState(false);
+    const [rememberMe, setRememberMe] = useState(false);
     const [currentImageIndex, setCurrentImageIndex] = useState(0);
 
-    const dispatch = useDispatch();
+    const dispatch = useDispatch<AppDispatch>();
     const navigate = useNavigate();
+
+    // Get auth state
+    const { isLoading, error, isAuthenticated, user } = useSelector((state: RootState) => state.auth);
+
+    useEffect(() => {
+        if (isAuthenticated && user) {
+            const hasSalesRole = user.roles?.includes('ROLE_SALES');
+            const hasCustomerRole = user.roles?.includes('ROLE_CUSTOMER');
+
+            if (hasSalesRole) {
+                navigate('/sales-manager', { replace: true });
+            } else if (hasCustomerRole) {
+                navigate('/customer-portal', { replace: true });
+            }
+            // Fallback navigate('/welcome') removed to prevent unexpected loops
+        }
+    }, [isAuthenticated, user, navigate]);
 
     const images = [
         "https://images.unsplash.com/photo-1617788138017-80ad40651399?auto=format&fit=crop&q=80&w=1600",
@@ -26,30 +46,21 @@ const LoginPage = () => {
             setCurrentImageIndex((prev) => (prev + 1) % images.length);
         }, 6000);
         return () => clearInterval(timer);
-    }, []);
+    }, [images.length]);
 
     const handleLogin = (e: React.FormEvent) => {
         e.preventDefault();
-        setIsLoading(true);
+        dispatch(loginUser({ username: email, password, rememberMe }));
+    };
 
-        setTimeout(() => {
-            // Mock routing logic based on email
-            const role = email.toLowerCase().includes('manager') ? 'sales' : 'customer';
+    const handleGoogleSuccess = async (credentialResponse: any) => {
+        if (credentialResponse.credential) {
+            dispatch(loginWithGoogle({ idToken: credentialResponse.credential, rememberMe }));
+        }
+    };
 
-            dispatch(login({
-                id: '1',
-                name: role === 'sales' ? 'Alex Manager' : 'John Customer',
-                email,
-                role
-            }));
-
-            if (role === 'sales') {
-                navigate('/sales-manager');
-            } else {
-                navigate('/customer-portal');
-            }
-            setIsLoading(false);
-        }, 1000);
+    const handleGoogleError = () => {
+        console.log('Google Sign In Failed');
     };
 
     return (
@@ -61,7 +72,7 @@ const LoginPage = () => {
                         key={currentImageIndex}
                         className="absolute inset-0"
                         initial={{ opacity: 0, scale: 1.1 }}
-                        animate={{ opacity: 1, scale: 1 }} // Ken Burns effect (Zoom Out)
+                        animate={{ opacity: 1, scale: 1 }}
                         exit={{ opacity: 0 }}
                         transition={{ duration: 1.5, ease: "easeOut" }}
                     >
@@ -81,10 +92,10 @@ const LoginPage = () => {
                         transition={{ delay: 0.5 }}
                     >
                         <div className="flex items-center gap-3 mb-6">
-                            <div className="p-3 bg-white/10 backdrop-blur-md rounded-xl border border-white/20">
-                                <Car className="w-8 h-8 text-white" />
-                            </div>
-                            <span className="text-3xl font-bold text-white tracking-tight">Teko<span className="font-light text-indigo-400">Auto</span></span>
+                            <Car className="w-8 h-8 text-white" />
+                            <span className="text-3xl font-bold text-white tracking-wide">
+                                TEKO<span className="font-normal opacity-80">AUTO</span>
+                            </span>
                         </div>
                         <h1 className="text-5xl font-bold text-white mb-6 leading-tight">
                             Experience the Future <br /> of <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-cyan-400">Automotive Excellence</span>
@@ -92,23 +103,6 @@ const LoginPage = () => {
                         <p className="text-lg text-slate-300 max-w-lg leading-relaxed">
                             Seamlessly connect with your dream vehicle. Unmatched service, cutting-edge technology, and a premium buying experience.
                         </p>
-
-                        {/* Progress Indicators */}
-                        <div className="flex gap-4 items-center pt-12">
-                            {images.map((_, idx) => (
-                                <div key={idx} className="relative h-1 w-16 bg-white/10 rounded-full overflow-hidden">
-                                    {idx === currentImageIndex && (
-                                        <motion.div
-                                            className="absolute inset-0 bg-white"
-                                            layoutId="progress"
-                                            initial={{ x: '-100%' }}
-                                            animate={{ x: '0%' }}
-                                            transition={{ duration: 6, ease: "linear" }}
-                                        />
-                                    )}
-                                </div>
-                            ))}
-                        </div>
                     </motion.div>
                 </div>
             </div>
@@ -134,7 +128,7 @@ const LoginPage = () => {
                                         value={email}
                                         onChange={(e) => setEmail(e.target.value)}
                                         className="block w-full pl-10 pr-3 py-4 border border-slate-200 dark:border-slate-800 rounded-xl bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all font-medium"
-                                        placeholder="name@company.com"
+                                        placeholder="user@example.com"
                                     />
                                 </div>
                             </div>
@@ -162,14 +156,16 @@ const LoginPage = () => {
                                     id="remember-me"
                                     name="remember-me"
                                     type="checkbox"
+                                    checked={rememberMe}
+                                    onChange={(e) => setRememberMe(e.target.checked)}
                                     className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-slate-300 rounded transition-all"
                                 />
                                 <span className="ml-2 text-sm text-slate-600 dark:text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white transition-colors">Remember me</span>
                             </label>
 
-                            <a href="#" className="text-sm font-medium text-indigo-600 hover:text-indigo-500 transition-colors">
+                            <Link to="/forgot-password" className="text-sm font-medium text-indigo-600 hover:text-indigo-500 transition-colors">
                                 Forgot password?
-                            </a>
+                            </Link>
                         </div>
 
                         <PremiumButton
@@ -179,6 +175,7 @@ const LoginPage = () => {
                         >
                             {isLoading ? "Authenticating..." : "Sign In"}
                         </PremiumButton>
+                        {error && <p className="text-red-500 text-sm mt-2">{error}</p>}
                     </form>
 
                     <div className="relative">
@@ -192,18 +189,18 @@ const LoginPage = () => {
                         </div>
                     </div>
 
-                    <div className="grid grid-cols-1 gap-3">
-                        <button className="flex items-center justify-center px-4 py-3 border border-slate-200 dark:border-slate-800 rounded-xl bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors group">
-                            <svg className="h-5 w-5 mr-3 group-hover:text-indigo-500 transition-colors" fill="currentColor" viewBox="0 0 24 24">
-                                <path d="M12.545,10.239v3.821h5.445c-0.712,2.315-2.647,3.972-5.445,3.972c-3.332,0-6.033-2.701-6.033-6.032s2.701-6.032,6.033-6.032c1.498,0,2.866,0.549,3.921,1.453l2.814-2.814C17.503,2.988,15.139,2,12.545,2C7.021,2,2.543,6.477,2.543,12s4.478,10,10.002,10c8.396,0,10.249-7.85,9.426-11.748L12.545,10.239z" />
-                            </svg>
-                            <span className="font-medium">Sign in with Google</span>
-                        </button>
+                    <div className="flex justify-center">
+                        <GoogleLogin
+                            onSuccess={handleGoogleSuccess}
+                            onError={handleGoogleError}
+                            theme="outline"
+                            shape="rectangular"
+                        />
                     </div>
                 </div>
             </div>
         </div>
-    )
-}
+    );
+};
 
-export default LoginPage
+export default LoginPage;

@@ -1,89 +1,23 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Star, X, Gauge, Zap, Battery, ChevronLeft, ChevronRight, Heart, Calendar, Search } from 'lucide-react';
 import { useDispatch, useSelector } from 'react-redux';
 import { PremiumCard } from '../../../components/ui/PremiumCard';
 import { PremiumButton } from '../../../components/ui/PremiumButton';
-import { toggleWishlist } from '../../wishlist/wishlistSlice';
-import { RootState } from '../../../store';
 import { BookingModal } from '../components/BookingModal';
-
-// Helper to generate mock cars
-const generateCars = () => {
-    const baseCars = [
-        {
-            name: 'Tesla Model S Plaid',
-            price: 89990,
-            baseImage: 'https://images.unsplash.com/photo-1617788138017-80ad40651399?auto=format&fit=crop&q=80&w=800',
-            rating: 4.9,
-            specs: { range: '396 mi', acceleration: '1.99s', topSpeed: '200 mph' },
-            description: "The quickest accelerating car in production today. 1,020 horsepower."
-        },
-        {
-            name: 'Porsche Taycan',
-            price: 92550,
-            baseImage: 'https://images.unsplash.com/photo-1614200187524-dc411a4731ac?auto=format&fit=crop&q=80&w=800',
-            rating: 4.8,
-            specs: { range: '246 mi', acceleration: '2.6s', topSpeed: '161 mph' },
-            description: "Pure emotion and maximum driving pleasure. The Taycan is ready for the future."
-        },
-        {
-            name: 'Mercedes EQS',
-            price: 104400,
-            baseImage: 'https://images.unsplash.com/photo-1620891549027-9426c61d5a89?auto=format&fit=crop&q=80&w=800',
-            rating: 4.7,
-            specs: { range: '350 mi', acceleration: '4.1s', topSpeed: '130 mph' },
-            description: "S-Class luxury with electric architecture."
-        },
-        {
-            name: 'Audi e-tron GT',
-            price: 106500,
-            baseImage: 'https://images.unsplash.com/photo-1617042858100-36de91cc308a?auto=format&fit=crop&q=80&w=800',
-            rating: 4.8,
-            specs: { range: '238 mi', acceleration: '3.1s', topSpeed: '152 mph' },
-            description: "Electric performance that inspires."
-        },
-        {
-            name: 'BMW i4 M50',
-            price: 69900,
-            baseImage: 'https://images.unsplash.com/photo-1617788138017-80ad40651399?auto=format&fit=crop&q=80&w=800', // Placeholder
-            rating: 4.6,
-            specs: { range: '270 mi', acceleration: '3.7s', topSpeed: '140 mph' },
-            description: "The first purely electric Gran Coupé from BMW M."
-        },
-        {
-            name: 'Lucid Air Dream',
-            price: 169000,
-            baseImage: 'https://images.unsplash.com/photo-1617042858100-36de91cc308a?auto=format&fit=crop&q=80&w=800', // Placeholder
-            rating: 4.9,
-            specs: { range: '520 mi', acceleration: '2.5s', topSpeed: '168 mph' },
-            description: "Longest range, fastest charging luxury electric car in the world."
-        }
-    ];
-
-    return Array.from({ length: 30 }).map((_, i) => {
-        const base = baseCars[i % baseCars.length];
-        return {
-            id: i + 1,
-            name: `${base.name} ${i > 5 ? `Mk${Math.floor(i / 6) + 1}` : ''}`,
-            price: `$${(base.price + (i * 1000)).toLocaleString()}`,
-            images: [
-                base.baseImage,
-                'https://images.unsplash.com/photo-1611821064430-0d41049a6687?auto=format&fit=crop&q=80&w=800',
-                'https://images.unsplash.com/photo-1541348263662-e068662d82af?auto=format&fit=crop&q=80&w=800'
-            ],
-            rating: base.rating,
-            specs: base.specs,
-            description: base.description
-        };
-    });
-};
-
-const cars = generateCars();
+import { allCars as cars } from '../../../data/cars';
+import { fetchWishlist, toggleWishlist } from '../../wishlist/wishlistSlice';
+import { RootState, AppDispatch } from '../../../store';
 
 const RecommendationPage = () => {
-    const dispatch = useDispatch();
+    const dispatch = useDispatch<AppDispatch>();
+    const navigate = useNavigate();
     const wishlistItems = useSelector((state: RootState) => state.wishlist.items);
+
+    useEffect(() => {
+        dispatch(fetchWishlist());
+    }, [dispatch]);
 
     // UI States
     const [selectedCar, setSelectedCar] = useState<typeof cars[0] | null>(null);
@@ -127,7 +61,7 @@ const RecommendationPage = () => {
         }));
     };
 
-    const isWishlisted = (id: number) => wishlistItems.some(item => item.id === id);
+    const isWishlisted = (id: string) => wishlistItems.some(item => item.id === id);
 
     return (
         <div className="space-y-8">
@@ -172,8 +106,8 @@ const RecommendationPage = () => {
                                     <button
                                         onClick={(e) => handleWishlist(car, e)}
                                         className={`p-2 rounded-full backdrop-blur-md shadow-lg transition-colors ${isWishlisted(car.id)
-                                                ? 'bg-rose-500 text-white'
-                                                : 'bg-white/90 text-slate-400 hover:text-rose-500'
+                                            ? 'bg-rose-500 text-white'
+                                            : 'bg-white/90 text-slate-400 hover:text-rose-500'
                                             }`}
                                     >
                                         <Heart className={`w-4 h-4 ${isWishlisted(car.id) ? 'fill-current' : ''}`} />
@@ -319,11 +253,18 @@ const RecommendationPage = () => {
                                             <Calendar className="w-4 h-4 mr-2" />
                                             Schedule Visit
                                         </PremiumButton>
+                                        <PremiumButton className="flex-1 py-4 bg-emerald-600 hover:bg-emerald-700 border-emerald-500 shadow-emerald-500/20"
+                                            onClick={() => {
+                                                navigate(`payment/${selectedCar.id}`, { state: { car: selectedCar } });
+                                            }}
+                                        >
+                                            Buy Now
+                                        </PremiumButton>
                                         <button
                                             onClick={(e) => handleWishlist(selectedCar, e)}
                                             className={`p-4 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-rose-500/50 group transition-all ${isWishlisted(selectedCar.id)
-                                                    ? 'bg-rose-50 dark:bg-rose-900/20 text-rose-500'
-                                                    : 'hover:bg-rose-50 dark:hover:bg-rose-900/10'
+                                                ? 'bg-rose-50 dark:bg-rose-900/20 text-rose-500'
+                                                : 'hover:bg-rose-50 dark:hover:bg-rose-900/10'
                                                 }`}
                                         >
                                             <Heart className={`w-6 h-6 ${isWishlisted(selectedCar.id) ? 'fill-current text-rose-500' : 'text-slate-400 group-hover:text-rose-500'}`} />
@@ -341,6 +282,7 @@ const RecommendationPage = () => {
                 onClose={() => setBookingModal({ ...bookingModal, isOpen: false })}
                 type={bookingModal.type}
                 carName={selectedCar?.name}
+                carId={selectedCar?.id}
             />
         </div>
     );
