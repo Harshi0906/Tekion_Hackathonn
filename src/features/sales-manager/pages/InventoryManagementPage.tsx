@@ -1,16 +1,30 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Search, Plus } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { PremiumCard } from '../../../components/ui/PremiumCard';
+import api from '../../../lib/api';
 
 const InventoryManagementPage = () => {
-    const [vehicles] = useState([
-        { id: 'V001', model: 'Tesla Model S Plaid', year: 2024, price: '$89,990', status: 'Available', stock: 3, image: 'https://images.unsplash.com/photo-1617788138017-80ad40651399?auto=format&fit=crop&q=80&w=400' },
-        { id: 'V002', model: 'Porsche Taycan', year: 2023, price: '$92,550', status: 'Reserved', stock: 1, image: 'https://images.unsplash.com/photo-1614200187524-dc411a4731ac?auto=format&fit=crop&q=80&w=400' },
-        { id: 'V003', model: 'Mercedes EQS', year: 2024, price: '$104,400', status: 'Available', stock: 5, image: 'https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?auto=format&fit=crop&q=80&w=400' },
-        { id: 'V004', model: 'Audi e-tron GT', year: 2023, price: '$106,500', status: 'Sold', stock: 0, image: 'https://images.unsplash.com/photo-1617042858100-36de91cc308a?auto=format&fit=crop&q=80&w=400' },
-        { id: 'V005', model: 'BMW iX xDrive50', year: 2024, price: '$87,250', status: 'Available', stock: 4, image: 'https://images.unsplash.com/photo-1617814076367-b759c7d7e738?auto=format&fit=crop&q=80&w=400' },
-        { id: 'V006', model: 'Lucid Air Dream', year: 2024, price: '$139,000', status: 'Reserved', stock: 2, image: 'https://images.unsplash.com/photo-1617704548623-340376564e68?auto=format&fit=crop&q=80&w=400' },
-    ]);
+    const navigate = useNavigate();
+    const [vehicles, setVehicles] = useState<any[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [searchTerm, setSearchTerm] = useState('');
+
+    useEffect(() => {
+        fetchVehicles();
+    }, []);
+
+    const fetchVehicles = async () => {
+        try {
+            setLoading(true);
+            const response = await api.get('/vehicles');
+            setVehicles(response.data);
+        } catch (error) {
+            console.error("Error fetching inventory:", error);
+        } finally {
+            setLoading(false);
+        }
+    };
 
     const getStatusBadge = (status: string) => {
         const styles = {
@@ -18,8 +32,15 @@ const InventoryManagementPage = () => {
             'Reserved': 'bg-amber-50 text-amber-700 border-amber-200',
             'Sold': 'bg-slate-100 text-slate-600 border-slate-200'
         };
-        return styles[status as keyof typeof styles] || styles.Available;
+        // Normalize status check
+        const normalizedStatus = status ? status.charAt(0).toUpperCase() + status.slice(1).toLowerCase() : 'Available';
+        return styles[normalizedStatus as keyof typeof styles] || styles.Available;
     };
+
+    const filteredVehicles = vehicles.filter(v =>
+        (v.model || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (v.make || '').toLowerCase().includes(searchTerm.toLowerCase())
+    );
 
     return (
         <div className="space-y-6">
@@ -35,6 +56,8 @@ const InventoryManagementPage = () => {
                         <input
                             type="text"
                             placeholder="Search inventory..."
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
                             className="pl-10 pr-4 py-2.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
                         />
                     </div>
@@ -47,24 +70,24 @@ const InventoryManagementPage = () => {
 
             {/* Vehicle Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {vehicles.map((car) => (
-                    <div key={car.id}>
-                        <PremiumCard className="overflow-hidden p-0 h-full flex flex-col group">
+                {filteredVehicles.map((car) => (
+                    <div key={car.id} onClick={() => navigate(`/sales-manager/vehicle/${car.id}`)} className="cursor-pointer">
+                        <PremiumCard className="overflow-hidden p-0 h-full flex flex-col group hover:shadow-lg transition-all duration-300">
                             {/* Vehicle Image */}
                             <div className="relative h-52 bg-slate-100 dark:bg-slate-800 overflow-hidden">
                                 <img
-                                    src={car.image}
-                                    alt={car.model}
+                                    src={car.imageUrl || 'https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&q=80&w=800'}
+                                    alt={`${car.make} ${car.model}`}
                                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                                 />
                                 <div className="absolute top-3 right-3">
                                     <span className={`px-3 py-1.5 rounded-lg text-xs font-semibold border ${getStatusBadge(car.status)} backdrop-blur-sm bg-white/90`}>
-                                        {car.status}
+                                        {car.status || 'Available'}
                                     </span>
                                 </div>
                                 <div className="absolute top-3 left-3">
                                     <span className="px-2.5 py-1 rounded-md text-xs font-bold bg-slate-900/75 text-white backdrop-blur-sm">
-                                        {car.id}
+                                        {car.make}
                                     </span>
                                 </div>
                             </div>
@@ -73,12 +96,12 @@ const InventoryManagementPage = () => {
                             <div className="p-5 flex flex-col flex-1">
                                 <div className="mb-3">
                                     <h3 className="font-bold text-lg text-slate-900 dark:text-white mb-1 line-clamp-1">
-                                        {car.model}
+                                        {car.year} {car.make} {car.model}
                                     </h3>
                                     <div className="flex items-center gap-3 text-sm text-slate-600 dark:text-slate-400">
-                                        <span>{car.year}</span>
+                                        <span>{car.trim || 'Standard'}</span>
                                         <span className="w-1 h-1 bg-slate-400 rounded-full"></span>
-                                        <span>Stock: <span className="font-semibold text-slate-900 dark:text-white">{car.stock}</span></span>
+                                        <span>{car.mileage || '0'} miles</span>
                                     </div>
                                 </div>
 
@@ -86,7 +109,9 @@ const InventoryManagementPage = () => {
                                 <div className="mt-auto pt-4 border-t border-slate-100 dark:border-slate-800 flex justify-between items-center">
                                     <div>
                                         <p className="text-xs text-slate-500 dark:text-slate-400 mb-0.5">Price</p>
-                                        <h4 className="text-xl font-bold text-indigo-600 dark:text-indigo-400">{car.price}</h4>
+                                        <h4 className="text-xl font-bold text-indigo-600 dark:text-indigo-400">
+                                            {car.price ? `$${car.price.toLocaleString()}` : 'Call for Price'}
+                                        </h4>
                                     </div>
                                     <button className="px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-900/20 rounded-lg transition-colors">
                                         View Details
@@ -97,6 +122,11 @@ const InventoryManagementPage = () => {
                     </div>
                 ))}
             </div>
+            {filteredVehicles.length === 0 && !loading && (
+                <div className="text-center py-12 text-slate-500">
+                    No vehicles found.
+                </div>
+            )}
         </div>
     );
 };
