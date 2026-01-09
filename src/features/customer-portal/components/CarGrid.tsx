@@ -12,7 +12,8 @@ interface Car {
         acceleration: string;
         topSpeed: string;
     };
-    description?: string;
+
+    description: string;
 }
 
 interface CarGridProps {

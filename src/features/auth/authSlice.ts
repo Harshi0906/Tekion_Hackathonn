@@ -33,7 +33,7 @@ const initialState: AuthState = {
 
 export const loginUser = createAsyncThunk(
     'auth/login',
-    async (credentials: { username: string; password: string; rememberMe?: boolean }, { rejectWithValue }) => {
+    async (credentials: { email: string; password: string; rememberMe?: boolean }, { rejectWithValue }) => {
         try {
             const response = await api.post('/auth/login', credentials);
             const data = response.data;

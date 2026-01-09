@@ -42,19 +42,19 @@ const MOCK_NEWS = [
 
 export const NewsPanel = () => {
     return (
+
         <div className="space-y-6">
-            <PremiumCard>
-                <div className="space-y-6">
-                    {MOCK_NEWS.map((news) => (
+            <div className="space-y-4">
+                {MOCK_NEWS.map((news) => (
+                    <PremiumCard key={news.id} className="p-4" hoverEffect>
                         <a
-                            key={news.id}
                             href={news.url}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="block group cursor-pointer"
                         >
                             <div className="flex gap-4 items-start">
-                                <div className="relative w-24 h-24 rounded-xl overflow-hidden flex-shrink-0 shadow-sm">
+                                <div className="relative w-32 h-24 rounded-sm overflow-hidden flex-shrink-0 shadow-sm">
                                     <img
                                         src={news.image}
                                         alt={news.title}
@@ -84,8 +84,9 @@ export const NewsPanel = () => {
                             {/* Separator - Only show if not the last item */}
                             <div className="mt-5 mb-1 border-b border-slate-100  last:hidden md:group-last:hidden" />
                         </a>
-                    ))}
-                </div>
+                    </PremiumCard>
+                ))}
+            </div>
 
                 <a
                     href="https://news.google.com/search?q=automotive+industry"
@@ -97,6 +98,15 @@ export const NewsPanel = () => {
                     <ArrowUpRight className="w-4 h-4" />
                 </a>
             </PremiumCard>
+            <a
+                href="https://news.google.com/search?q=automotive+industry"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center justify-center w-full gap-2 px-4 py-3 text-sm font-semibold transition-all border rounded-lg text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-indigo-600 hover:text-indigo-600 dark:hover:text-indigo-400 dark:hover:border-indigo-500 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 shadow-sm"
+            >
+                View All News
+                <ArrowUpRight className="w-4 h-4" />
+            </a>
 
             {/* Newsletter Mini Card */}
             <div className="bg-white border border-slate-200 rounded-2xl p-6 relative overflow-hidden">
