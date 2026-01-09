@@ -3,6 +3,8 @@ import CustomerHomePage from './pages/CustomerHomePage';
 import WishlistPage from './pages/WishlistPage';
 import MyVehiclesPage from './pages/MyVehiclesPage';
 import PaymentPage from './pages/PaymentPage';
+import ScheduleVisitPage from './pages/ScheduleVisitPage';
+import CarDetailsPage from './pages/CarDetailsPage';
 import CustomerLayout from './CustomerLayout';
 
 const CustomerRoutes = () => {
@@ -11,8 +13,10 @@ const CustomerRoutes = () => {
       <Route element={<CustomerLayout />}>
         <Route index element={<CustomerHomePage />} />
         <Route path="cars" element={<CustomerHomePage />} /> {/* Reusing home for now, can perform filter logic later */}
+        <Route path="vehicle/:carId" element={<CarDetailsPage />} />
         <Route path="wishlist" element={<WishlistPage />} />
         <Route path="my-vehicles" element={<MyVehiclesPage />} />
+        <Route path="schedule-visit" element={<ScheduleVisitPage />} />
         <Route path="payment/:carId" element={<PaymentPage />} />
       </Route>
     </Routes>

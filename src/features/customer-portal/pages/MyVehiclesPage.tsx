@@ -41,8 +41,8 @@ const MyVehiclesPage = () => {
         return (
             <div className="flex flex-col items-center justify-center min-h-[60vh] text-center p-6">
                 <AlertCircle className="w-16 h-16 text-rose-500 mb-4" />
-                <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">Something went wrong</h2>
-                <p className="text-slate-500 dark:text-slate-400 max-w-md">{error}</p>
+                <h2 className="text-2xl font-bold text-slate-900  mb-2">Something went wrong</h2>
+                <p className="text-slate-500  max-w-md">{error}</p>
             </div>
         );
     }
@@ -50,16 +50,16 @@ const MyVehiclesPage = () => {
     if (myCars.length === 0) {
         return (
             <div className="max-w-5xl mx-auto space-y-8">
-                <div className="flex items-end justify-between border-b border-slate-200 dark:border-slate-800 pb-6">
+                <div className="flex items-end justify-between border-b border-slate-200  pb-6">
                     <div>
-                        <h1 className="text-3xl font-light text-slate-900 dark:text-white">My Garage</h1>
-                        <p className="text-slate-500 dark:text-slate-400 mt-1">Vehicle Fleet Management</p>
+                        <h1 className="text-3xl font-light text-slate-900 ">My Garage</h1>
+                        <p className="text-slate-500  mt-1">Vehicle Fleet Management</p>
                     </div>
                 </div>
-                <div className="flex flex-col items-center justify-center py-20 bg-white dark:bg-slate-900 rounded-2xl border-2 border-dashed border-slate-200 dark:border-slate-800">
-                    <CarIcon className="w-16 h-16 text-slate-300 dark:text-slate-700 mb-4" />
-                    <h2 className="text-xl font-semibold text-slate-900 dark:text-white">Your garage is empty</h2>
-                    <p className="text-slate-500 dark:text-slate-400 mt-2">You haven't purchased any vehicles yet.</p>
+                <div className="flex flex-col items-center justify-center py-20 bg-white  rounded-2xl border-2 border-dashed border-slate-200 ">
+                    <CarIcon className="w-16 h-16 text-slate-300  mb-4" />
+                    <h2 className="text-xl font-semibold text-slate-900 ">Your garage is empty</h2>
+                    <p className="text-slate-500  mt-2">You haven't purchased any vehicles yet.</p>
                 </div>
             </div>
         );
@@ -67,12 +67,12 @@ const MyVehiclesPage = () => {
 
     return (
         <div className="max-w-5xl mx-auto space-y-8">
-            <div className="flex items-end justify-between border-b border-slate-200 dark:border-slate-800 pb-6">
+            <div className="flex items-end justify-between border-b border-slate-200  pb-6">
                 <div>
-                    <h1 className="text-3xl font-light text-slate-900 dark:text-white">
+                    <h1 className="text-3xl font-light text-slate-900 ">
                         My Garage
                     </h1>
-                    <p className="text-slate-500 dark:text-slate-400 mt-1">
+                    <p className="text-slate-500  mt-1">
                         Vehicle Fleet Management
                     </p>
                 </div>
@@ -85,7 +85,7 @@ const MyVehiclesPage = () => {
                         initial={{ opacity: 0, y: 10 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: index * 0.1 }}
-                        className="bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm hover:shadow-md transition-shadow duration-300"
+                        className="bg-white  rounded-lg border border-slate-200  overflow-hidden shadow-sm hover:shadow-md transition-shadow duration-300"
                     >
                         <div className="flex flex-col md:flex-row">
                             {/* Car Image - Left Side on Desktop */}
@@ -110,58 +110,58 @@ const MyVehiclesPage = () => {
                                 {/* Header */}
                                 <div className="flex flex-col md:flex-row justify-between md:items-start gap-4 mb-6">
                                     <div>
-                                        <h2 className="text-2xl font-semibold text-slate-900 dark:text-white tracking-tight">
+                                        <h2 className="text-2xl font-semibold text-slate-900  tracking-tight">
                                             {car.make} {car.model}
                                         </h2>
-                                        <p className="text-slate-500 dark:text-slate-400 mt-1 text-sm">
+                                        <p className="text-slate-500  mt-1 text-sm">
                                             {car.year} <span className="mx-2 text-slate-300">|</span> {car.color} <span className="mx-2 text-slate-300">|</span> <span className="font-mono text-xs">{car.vin}</span>
                                         </p>
                                     </div>
                                     <div className="text-left md:text-right">
                                         <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">Purchased</p>
-                                        <p className="text-slate-700 dark:text-slate-300 font-medium">{car.purchaseDate ? new Date(car.purchaseDate).toLocaleDateString() : 'N/A'}</p>
+                                        <p className="text-slate-700  font-medium">{car.purchaseDate ? new Date(car.purchaseDate).toLocaleDateString() : 'N/A'}</p>
                                     </div>
                                 </div>
 
                                 {/* Main Stats */}
-                                <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 py-4 border-t border-b border-slate-100 dark:border-slate-800">
+                                <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 py-4 border-t border-b border-slate-100 ">
                                     <div>
                                         <p className="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Mileage</p>
-                                        <p className="text-lg font-medium text-slate-900 dark:text-white">{car.mileage || 'N/A'}</p>
+                                        <p className="text-lg font-medium text-slate-900 ">{car.mileage || 'N/A'}</p>
                                     </div>
                                     <div className="hidden lg:block">
                                         <p className="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Warranty</p>
-                                        <p className="text-lg font-medium text-slate-900 dark:text-white truncate" title={car.warrantyStatus}>{car.warrantyStatus || 'N/A'}</p>
+                                        <p className="text-lg font-medium text-slate-900  truncate" title={car.warrantyStatus}>{car.warrantyStatus || 'N/A'}</p>
                                     </div>
                                     <div >
                                         <p className="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Next Service</p>
-                                        <p className="text-lg font-medium text-slate-900 dark:text-white">{car.nextService || 'N/A'}</p>
+                                        <p className="text-lg font-medium text-slate-900 ">{car.nextService || 'N/A'}</p>
                                     </div>
                                     <div>
                                         <p className="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Range</p>
-                                        <p className="text-lg font-medium text-slate-900 dark:text-white">{car.range || 'N/A'}</p>
+                                        <p className="text-lg font-medium text-slate-900 ">{car.range || 'N/A'}</p>
                                     </div>
                                 </div>
 
                                 {/* Mobile View Warranty (visible only on small screens) */}
-                                <div className="lg:hidden mt-4 pt-4 border-t border-slate-100 dark:border-slate-800">
+                                <div className="lg:hidden mt-4 pt-4 border-t border-slate-100 ">
                                     <p className="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Warranty</p>
-                                    <p className="text-lg font-medium text-slate-900 dark:text-white">{car.warrantyStatus || 'N/A'}</p>
+                                    <p className="text-lg font-medium text-slate-900 ">{car.warrantyStatus || 'N/A'}</p>
                                 </div>
 
                                 {/* Technical Specs Footer */}
                                 <div className="pt-4 mt-2 flex flex-wrap gap-x-8 gap-y-2">
                                     <div className="flex items-center">
-                                        <span className="text-sm text-slate-500 dark:text-slate-400">Power:</span>
-                                        <span className="text-sm font-medium text-slate-900 dark:text-white ml-2">{car.drivetrain || 'N/A'}</span>
+                                        <span className="text-sm text-slate-500 ">Power:</span>
+                                        <span className="text-sm font-medium text-slate-900  ml-2">{car.drivetrain || 'N/A'}</span>
                                     </div>
                                     <div className="flex items-center">
-                                        <span className="text-sm text-slate-500 dark:text-slate-400">Top Speed:</span>
-                                        <span className="text-sm font-medium text-slate-900 dark:text-white ml-2">{car.topSpeed || 'N/A'}</span>
+                                        <span className="text-sm text-slate-500 ">Top Speed:</span>
+                                        <span className="text-sm font-medium text-slate-900  ml-2">{car.topSpeed || 'N/A'}</span>
                                     </div>
                                     <div className="flex items-center">
-                                        <span className="text-sm text-slate-500 dark:text-slate-400">0-60:</span>
-                                        <span className="text-sm font-medium text-slate-900 dark:text-white ml-2">{car.acceleration || 'N/A'}</span>
+                                        <span className="text-sm text-slate-500 ">0-60:</span>
+                                        <span className="text-sm font-medium text-slate-900  ml-2">{car.acceleration || 'N/A'}</span>
                                     </div>
                                 </div>
                             </div>

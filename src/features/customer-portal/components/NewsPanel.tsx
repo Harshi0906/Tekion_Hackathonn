@@ -64,25 +64,25 @@ export const NewsPanel = () => {
                                 <div className="flex-1 min-w-0 flex flex-col justify-between h-24">
                                     <div>
                                         <div className="flex items-start justify-between gap-2 mb-2">
-                                            <span className="text-[11px] uppercase font-bold text-indigo-600 dark:text-indigo-400 tracking-wider bg-indigo-50 dark:bg-indigo-500/10 px-2.5 py-1 rounded-full">
+                                            <span className="text-[11px] uppercase font-bold text-indigo-600  tracking-wider bg-indigo-50  px-2.5 py-1 rounded-full">
                                                 {news.category}
                                             </span>
-                                            <div className="flex items-center text-slate-400 dark:text-slate-500 text-xs font-medium flex-shrink-0">
+                                            <div className="flex items-center text-slate-400  text-xs font-medium flex-shrink-0">
                                                 <Clock className="w-3.5 h-3.5 mr-1" />
                                                 {news.time}
                                             </div>
                                         </div>
-                                        <h4 className="text-sm font-bold text-slate-900 dark:text-white leading-tight mb-1.5 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors line-clamp-2">
+                                        <h4 className="text-sm font-bold text-slate-900  leading-tight mb-1.5 group-hover:text-indigo-600  transition-colors line-clamp-2">
                                             {news.title}
                                         </h4>
                                     </div>
-                                    <p className="text-xs text-slate-500 dark:text-slate-400 font-medium truncate">
+                                    <p className="text-xs text-slate-500  font-medium truncate">
                                         {news.source}
                                     </p>
                                 </div>
                             </div>
                             {/* Separator - Only show if not the last item */}
-                            <div className="mt-5 mb-1 border-b border-slate-100 dark:border-slate-800 last:hidden md:group-last:hidden" />
+                            <div className="mt-5 mb-1 border-b border-slate-100  last:hidden md:group-last:hidden" />
                         </a>
                     ))}
                 </div>
@@ -91,7 +91,7 @@ export const NewsPanel = () => {
                     href="https://news.google.com/search?q=automotive+industry"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-full mt-6 py-3 text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 flex items-center justify-center gap-2 transition-colors border-t border-slate-100 dark:border-slate-800 pt-4"
+                    className="w-full mt-6 py-3 text-sm font-medium text-slate-600  hover:text-indigo-600  flex items-center justify-center gap-2 transition-colors border-t border-slate-100  pt-4"
                 >
                     View All News
                     <ArrowUpRight className="w-4 h-4" />
@@ -99,17 +99,17 @@ export const NewsPanel = () => {
             </PremiumCard>
 
             {/* Newsletter Mini Card */}
-            <div className="bg-slate-900 rounded-2xl p-6 text-white relative overflow-hidden">
-                <div className="absolute top-0 right-0 w-32 h-32 bg-indigo-500/20 rounded-full blur-3xl -mr-8 -mt-8 pointer-events-none" />
-                <h4 className="font-bold mb-2 relative z-10">Stay Ahead of the Curve</h4>
-                <p className="text-sm text-slate-400 mb-4 relative z-10">Get the latest automotive trends delivered to your inbox.</p>
+            <div className="bg-white border border-slate-200 rounded-2xl p-6 relative overflow-hidden">
+                <div className="absolute top-0 right-0 w-32 h-32 bg-indigo-50/50 rounded-full blur-3xl -mr-8 -mt-8 pointer-events-none" />
+                <h4 className="font-bold mb-2 relative z-10 text-slate-900">Stay Ahead of the Curve</h4>
+                <p className="text-sm text-slate-500 mb-4 relative z-10">Get the latest automotive trends delivered to your inbox.</p>
                 <div className="relative z-10">
                     <input
                         type="email"
                         placeholder="Email address"
-                        className="w-full bg-white/10 border border-white/10 rounded-lg px-4 py-2.5 text-sm mb-3 focus:outline-none focus:ring-2 focus:ring-indigo-500 placeholder-slate-500"
+                        className="w-full bg-slate-50 border border-slate-200 rounded-lg px-4 py-2.5 text-sm mb-3 focus:outline-none focus:ring-2 focus:ring-indigo-500 placeholder-slate-400 text-slate-900"
                     />
-                    <button className="w-full bg-white text-slate-900 font-bold py-2.5 rounded-lg text-sm hover:bg-slate-100 transition-colors">
+                    <button className="w-full bg-slate-900 text-white font-bold py-2.5 rounded-lg text-sm hover:bg-slate-800 transition-colors">
                         Subscribe
                     </button>
                 </div>
