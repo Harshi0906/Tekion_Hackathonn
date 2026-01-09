@@ -2,6 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { MapPin, Phone, Map, Navigation } from 'lucide-react';
+import { dealershipApi } from '../services/dealershipApi';
+import { Dealership } from '../types/dealership.types';
 
 export interface Dealer {
     id: string;
@@ -11,36 +13,6 @@ export interface Dealer {
     coordinates: [number, number]; // [lng, lat]
     distance: string;
 }
-
-// Function to generate mock dealers around a center point with dynamic names
-const generateMockDealers = (centerLng: number, centerLat: number, locationName: string = 'Metro City'): Dealer[] => {
-    return [
-        {
-            id: '1',
-            name: `Teko ${locationName} Premium`,
-            address: `12 Innovation Blvd, ${locationName}`,
-            phone: '(555) 123-4567',
-            coordinates: [centerLng + 0.005, centerLat + 0.005],
-            distance: '1.2 miles'
-        },
-        {
-            id: '2',
-            name: `Teko ${locationName} Service`,
-            address: `45 Westside Hwy, ${locationName}`,
-            phone: '(555) 987-6543',
-            coordinates: [centerLng - 0.02, centerLat - 0.01],
-            distance: '2.5 miles'
-        },
-        {
-            id: '3',
-            name: `Teko ${locationName} North`,
-            address: `78 North Hills Ln, ${locationName}`,
-            phone: '(555) 456-7890',
-            coordinates: [centerLng + 0.015, centerLat - 0.02],
-            distance: '3.8 miles'
-        },
-    ];
-};
 
 const DEFAULT_CENTER: [number, number] = [-73.98, 40.75]; // NY
 
@@ -52,10 +24,59 @@ interface DealerSelectorProps {
 export const DealerSelector: React.FC<DealerSelectorProps> = ({ onSelect, selectedDealerId }) => {
     const mapContainer = useRef<HTMLDivElement>(null);
     const map = useRef<maplibregl.Map | null>(null);
-    // Initialize with default dealers
-    const [dealers, setDealers] = useState<Dealer[]>(generateMockDealers(DEFAULT_CENTER[0], DEFAULT_CENTER[1], 'New York'));
+    const [dealers, setDealers] = useState<Dealer[]>([]);
     const markers = useRef<{ [key: string]: maplibregl.Marker }>({});
     const [isLocating, setIsLocating] = useState(false);
+
+    // Calculate distance between two points (Haversine formula)
+    const calculateDistance = (lat1: number, lon1: number, lat2: number, lon2: number): string => {
+        const R = 3959; // Radius of Earth in miles
+        const dLat = (lat2 - lat1) * Math.PI / 180;
+        const dLon = (lon2 - lon1) * Math.PI / 180;
+        const a =
+            Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+            Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+            Math.sin(dLon / 2) * Math.sin(dLon / 2);
+        const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        const distance = R * c;
+        return `${distance.toFixed(1)} miles`;
+    };
+
+    const mapDealershipToDealer = (dealership: Dealership, userLat?: number, userLng?: number): Dealer => {
+        let distance = 'Unknown distance';
+        if (userLat !== undefined && userLng !== undefined) {
+            distance = calculateDistance(userLat, userLng, dealership.latitude, dealership.longitude);
+        }
+
+        return {
+            id: dealership.id,
+            name: dealership.dealershipName || dealership.name,
+            address: dealership.address,
+            phone: dealership.phoneNumber || 'N/A',
+            coordinates: [dealership.longitude, dealership.latitude],
+            distance: distance
+        };
+    };
+
+    const fetchAllDealerships = async () => {
+        try {
+            const data = await dealershipApi.getAllDealerships();
+            // Default mapping with no user location
+            const mappedDealers = data.map(d => mapDealershipToDealer(d));
+            setDealers(mappedDealers);
+
+            // Center map on first dealer if available
+            if (data.length > 0 && map.current) {
+                const first = data[0];
+                map.current.flyTo({
+                    center: [first.longitude, first.latitude],
+                    zoom: 10
+                });
+            }
+        } catch (error) {
+            console.error("Error fetching dealerships:", error);
+        }
+    };
 
     const handleGetUserLocation = () => {
         if (!navigator.geolocation) return;
@@ -66,29 +87,30 @@ export const DealerSelector: React.FC<DealerSelectorProps> = ({ onSelect, select
                 const { latitude, longitude } = position.coords;
 
                 try {
-                    // Fetch city name for realistic effect
-                    const response = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${latitude}&longitude=${longitude}&localityLanguage=en`);
-                    const data = await response.json();
-                    const city = data.locality || data.city || 'Local';
+                    // Fetch nearby dealerships from backend
+                    const nearbyData = await dealershipApi.getNearbyDealerships(latitude, longitude, 50); // 50km radius
 
-                    // Generate new dealers around user with real city name
-                    const nearbyDealers = generateMockDealers(longitude, latitude, city);
-                    setDealers(nearbyDealers);
+                    const mappedDealers = nearbyData.map(d => mapDealershipToDealer(d, latitude, longitude));
+                    setDealers(mappedDealers);
+
+                    if (mappedDealers.length === 0) {
+                        alert("No dealerships found nearby. Showing all dealerships.");
+                        fetchAllDealerships();
+                    }
                 } catch (error) {
-                    console.error("Error fetching city name:", error);
-                    // Fallback if API fails
-                    const nearbyDealers = generateMockDealers(longitude, latitude, 'Local');
-                    setDealers(nearbyDealers);
+                    console.error("Error fetching nearby dealerships:", error);
+                    // Fallback to all dealerships
+                    fetchAllDealerships();
                 }
 
                 // Fly map to user
                 if (map.current) {
                     map.current.flyTo({
                         center: [longitude, latitude],
-                        zoom: 12
+                        zoom: 11
                     });
-                    // Add user location marker if not exists
-                    // Note: You might want to track this marker to avoid duplicates
+
+                    // Add user location marker
                     new maplibregl.Marker({ color: '#4F46E5' })
                         .setLngLat([longitude, latitude])
                         .setPopup(new maplibregl.Popup().setHTML('<div class="px-2 py-1 font-bold text-xs">You are here</div>'))
@@ -99,13 +121,18 @@ export const DealerSelector: React.FC<DealerSelectorProps> = ({ onSelect, select
             (error) => {
                 console.error("Error getting location", error);
                 setIsLocating(false);
+                // Fallback to fetching all if location denied
+                fetchAllDealerships();
             }
         );
     };
 
     useEffect(() => {
-        // Try to get location on mount automatically
-        handleGetUserLocation();
+        // Initialize with all dealerships first, then try geolocation
+        fetchAllDealerships();
+
+        // Try getting location automatically to show nearby straight away
+        // handleGetUserLocation();
     }, []);
 
     useEffect(() => {
@@ -140,7 +167,7 @@ export const DealerSelector: React.FC<DealerSelectorProps> = ({ onSelect, select
             container: mapContainer.current,
             style: mapStyle as any, // Cast to any to avoid strict type checks on inline style objects if needed
             center: DEFAULT_CENTER,
-            zoom: 10,
+            zoom: 3, // Zoomed out initially
         });
 
         // Load markers when map loads OR when dealers change

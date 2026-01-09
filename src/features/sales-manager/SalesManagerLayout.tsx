@@ -1,19 +1,51 @@
 import { Outlet, NavLink, useNavigate } from 'react-router-dom';
-import { LayoutDashboard, Users, Car, TrendingUp, LogOut } from 'lucide-react';
+import { LayoutDashboard, Users, Car, TrendingUp, LogOut, Mic, Bell } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { notificationApi, Notification } from './services/notificationApi';
 import { useDispatch } from 'react-redux';
 import { logout } from '../auth/authSlice';
 
 const SalesManagerLayout = () => {
     const dispatch = useDispatch();
     const navigate = useNavigate();
+    const [notifications, setNotifications] = useState<Notification[]>([]);
+    const [showNotifications, setShowNotifications] = useState(false);
+
+    useEffect(() => {
+        // Poll for notifications
+        fetchNotifications();
+        const interval = setInterval(fetchNotifications, 30000); // 30s polling
+        return () => clearInterval(interval);
+    }, []);
+
+    const fetchNotifications = async () => {
+        try {
+            const data = await notificationApi.getUserNotifications();
+            setNotifications(data);
+        } catch (error) {
+            console.error("Failed to fetch notifications", error);
+        }
+    };
+
+    const handleMarkAsRead = async (id: string) => {
+        try {
+            await notificationApi.markAsRead(id);
+            setNotifications(prev => prev.map(n => n.id === id ? { ...n, read: true } : n));
+        } catch (error) {
+            console.error("Failed to mark as read", error);
+        }
+    };
 
     const handleLogout = () => {
         dispatch(logout());
         navigate('/');
     };
 
+    const unreadCount = notifications.filter(n => !n.read).length;
+
     const navItems = [
         { to: '/sales-manager', icon: LayoutDashboard, label: 'Dashboard', end: true },
+        { to: '/sales-manager/voice-crm', icon: Mic, label: 'Voice CRM' },
         { to: '/sales-manager/leads', icon: Users, label: 'Leads' },
         { to: '/sales-manager/inventory', icon: Car, label: 'Inventory' },
         { to: '/sales-manager/team', icon: TrendingUp, label: 'Team Performance' },
@@ -73,8 +105,56 @@ const SalesManagerLayout = () => {
             </aside>
 
             {/* Main Content */}
-            <main className="flex-1 ml-64 overflow-y-auto p-8 bg-slate-50">
-                <div className="max-w-7xl mx-auto">
+            <main className="flex-1 ml-64 overflow-y-auto p-8 bg-slate-50 relative">
+                {/* Notification Bell (Absolute for now, could be in a header) */}
+                <div className="absolute top-8 right-8 z-30">
+                    <div className="relative">
+                        <button
+                            onClick={() => setShowNotifications(!showNotifications)}
+                            className="p-2 bg-white rounded-full shadow-sm border border-slate-200 hover:bg-slate-50 transition-colors"
+                        >
+                            <Bell className="w-6 h-6 text-slate-600" />
+                            {unreadCount > 0 && (
+                                <span className="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white text-xs font-bold rounded-full flex items-center justify-center border-2 border-white">
+                                    {unreadCount}
+                                </span>
+                            )}
+                        </button>
+
+                        {showNotifications && (
+                            <div className="absolute right-0 mt-2 w-80 bg-white rounded-xl shadow-xl border border-slate-100 overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+                                <div className="p-3 border-b border-slate-100 bg-slate-50 flex justify-between items-center">
+                                    <h3 className="font-bold text-slate-900 text-sm">Notifications</h3>
+                                    <span className="text-xs text-slate-500">{unreadCount} unread</span>
+                                </div>
+                                <div className="max-h-96 overflow-y-auto">
+                                    {notifications.length === 0 ? (
+                                        <div className="p-6 text-center text-slate-500 text-sm">No notifications</div>
+                                    ) : (
+                                        notifications.map(n => (
+                                            <div
+                                                key={n.id}
+                                                onClick={() => !n.read && handleMarkAsRead(n.id)}
+                                                className={`p-4 border-b border-slate-50 hover:bg-slate-50 transition-colors cursor-pointer ${!n.read ? 'bg-indigo-50/50' : 'bg-white'}`}
+                                            >
+                                                <div className="flex justify-between items-start mb-1">
+                                                    <h4 className={`text-sm ${!n.read ? 'font-bold text-indigo-900' : 'font-medium text-slate-900'}`}>{n.title}</h4>
+                                                    {!n.read && <span className="w-2 h-2 bg-indigo-500 rounded-full"></span>}
+                                                </div>
+                                                <p className="text-xs text-slate-600 leading-relaxed mb-2">{n.message}</p>
+                                                <span className="text-[10px] text-slate-400 font-medium">
+                                                    {new Date(n.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                                                </span>
+                                            </div>
+                                        ))
+                                    )}
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                </div>
+
+                <div className="max-w-7xl mx-auto mt-6"> {/* Added margin-top to clear bell */}
                     <Outlet />
                 </div>
             </main>
