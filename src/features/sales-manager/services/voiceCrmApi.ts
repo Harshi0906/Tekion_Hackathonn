@@ -1,0 +1,62 @@
+import axios from 'axios';
+import { TranscribeResponse, ExecuteResponse, InventoryItem, Deal } from '../types/voiceCrm.types';
+
+// Use environment variable or fallback to the provided ngrok URL
+const API_BASE_URL = import.meta.env.VITE_VOICE_CRM_API_URL || 'https://sue-lionly-poisonously.ngrok-free.dev';
+
+export const voiceCrmApi = {
+    /**
+     * Transcribe audio to text
+     */
+    transcribeAudio: async (audioBlob: Blob): Promise<TranscribeResponse> => {
+        const formData = new FormData();
+        formData.append('audio', audioBlob, 'recording.webm');
+
+        const response = await axios.post<TranscribeResponse>(
+            `${API_BASE_URL}/api/transcribe`,
+            formData,
+            {
+                headers: {
+                    'Content-Type': 'multipart/form-data',
+                },
+            }
+        );
+        return response.data;
+    },
+
+    /**
+     * Execute a text command
+     */
+    executeCommand: async (text: string): Promise<ExecuteResponse> => {
+        const response = await axios.post<ExecuteResponse>(
+            `${API_BASE_URL}/api/execute`,
+            { text },
+            {
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+            }
+        );
+        return response.data;
+    },
+
+    /**
+     * Get inventory
+     */
+    getInventory: async (): Promise<InventoryItem[]> => {
+        const response = await axios.get<InventoryItem[]>(
+            `${API_BASE_URL}/api/inventory`
+        );
+        return response.data;
+    },
+
+    /**
+     * Get deals
+     */
+    getDeals: async (): Promise<Deal[]> => {
+        const response = await axios.get<Deal[]>(
+            `${API_BASE_URL}/api/deals`
+        );
+        return response.data;
+    },
+};

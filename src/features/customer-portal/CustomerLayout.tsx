@@ -1,5 +1,5 @@
 import { Outlet, Link, useLocation } from 'react-router-dom';
-import { Heart, Car, User, LogOut, ChevronDown, Calendar, Gauge } from 'lucide-react';
+import { Heart, Car, User, LogOut, ChevronDown, Calendar, Gauge, MapPin } from 'lucide-react';
 import { useSelector, useDispatch } from 'react-redux';
 import { RootState } from '../../store';
 import { useState, useRef, useEffect } from 'react';
@@ -16,6 +16,7 @@ const CustomerLayout = () => {
 
     const navItems = [
         { path: '/customer-portal', label: 'Home', icon: Car },
+        { path: '/customer-portal/dealerships', label: 'Dealerships', icon: MapPin },
         { path: '/customer-portal/wishlist', label: 'Wishlist', icon: Heart },
         { path: '/customer-portal/my-vehicles', label: 'My Bookings', icon: Calendar },
     ];
