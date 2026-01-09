@@ -1,4 +1,5 @@
 import axios from 'axios';
+import api from '../../../lib/api';
 import { TranscribeResponse, ExecuteResponse, InventoryItem, Deal } from '../types/voiceCrm.types';
 
 // Use environment variable or fallback to the provided ngrok URL
@@ -41,22 +42,19 @@ export const voiceCrmApi = {
     },
 
     /**
-     * Get inventory
+     * Get inventory (Fetched from internal MongoDB Backend)
      */
     getInventory: async (): Promise<InventoryItem[]> => {
-        const response = await axios.get<InventoryItem[]>(
-            `${API_BASE_URL}/api/inventory`
-        );
+        // Fetch real vehicles from the internal API
+        const response = await api.get<InventoryItem[]>('/vehicles');
         return response.data;
     },
 
     /**
-     * Get deals
+     * Get deals (Fetched from External Voice CRM API)
      */
     getDeals: async (): Promise<Deal[]> => {
-        const response = await axios.get<Deal[]>(
-            `${API_BASE_URL}/api/deals`
-        );
+        const response = await axios.get<Deal[]>(`${API_BASE_URL}/api/deals`);
         return response.data;
     },
 };

@@ -5,6 +5,9 @@ import LeadsManagementPage from './pages/LeadsManagementPage';
 import InventoryManagementPage from './pages/InventoryManagementPage';
 import TeamPerformancePage from './pages/TeamPerformancePage';
 import VoiceCRMPage from './pages/VoiceCRMPage';
+import InventoryListPage from './pages/InventoryListPage';
+import DealsListPage from './pages/DealsListPage';
+import SalesVehicleDetailsPage from './pages/SalesVehicleDetailsPage';
 
 const SalesManagerRoutes = () => {
     return (
@@ -15,6 +18,9 @@ const SalesManagerRoutes = () => {
                 <Route path="inventory" element={<InventoryManagementPage />} />
                 <Route path="team" element={<TeamPerformancePage />} />
                 <Route path="voice-crm" element={<VoiceCRMPage />} />
+                <Route path="voice-crm/inventory" element={<InventoryListPage />} />
+                <Route path="voice-crm/deals" element={<DealsListPage />} />
+                <Route path="vehicle/:id" element={<SalesVehicleDetailsPage />} />
             </Route>
         </Routes>
     );

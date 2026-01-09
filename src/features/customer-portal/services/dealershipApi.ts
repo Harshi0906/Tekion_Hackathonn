@@ -17,4 +17,14 @@ export const dealershipApi = {
         const response = await api.get<Dealership>(`/api/dealerships/${id}`);
         return response.data;
     },
+
+    /**
+     * Get nearby dealerships
+     */
+    getNearbyDealerships: async (lat: number, lng: number, radius: number = 50): Promise<Dealership[]> => {
+        const response = await api.get<Dealership[]>('/api/dealerships/nearby', {
+            params: { lat, lng, radius }
+        });
+        return response.data;
+    },
 };

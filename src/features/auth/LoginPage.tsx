@@ -3,9 +3,9 @@ import { useDispatch, useSelector } from 'react-redux';
 import { RootState } from '../../store';
 import { useNavigate, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-// import { GoogleLogin } from '@react-oauth/google';
+import { GoogleLogin } from '@react-oauth/google';
 import { Mail, Lock, Car } from 'lucide-react';
-import { loginUser } from './authSlice'; // loginWithGoogle
+import { loginUser, loginWithGoogle } from './authSlice';
 import { AppDispatch } from '../../store';
 import { PremiumButton } from '../../components/ui/PremiumButton';
 
@@ -53,7 +53,6 @@ const LoginPage = () => {
         dispatch(loginUser({ email, password, rememberMe }));
     };
 
-    /*
     const handleGoogleSuccess = async (credentialResponse: any) => {
         if (credentialResponse.credential) {
             dispatch(loginWithGoogle({ idToken: credentialResponse.credential, rememberMe }));
@@ -63,7 +62,6 @@ const LoginPage = () => {
     const handleGoogleError = () => {
         console.log('Google Sign In Failed');
     };
-    */
 
     return (
         <div className="flex h-screen w-full overflow-hidden bg-slate-950">
@@ -180,8 +178,6 @@ const LoginPage = () => {
                         {error && <p className="text-red-500 text-sm mt-2">{error}</p>}
                     </form>
 
-                    {/* Google Sign-In temporarily disabled - configure authorized origins in Google Cloud Console */}
-                    {/* 
                     <div className="relative">
                         <div className="absolute inset-0 flex items-center">
                             <div className="w-full border-t border-slate-200 dark:border-slate-800" />
@@ -201,7 +197,6 @@ const LoginPage = () => {
                             shape="rectangular"
                         />
                     </div>
-                    */}
                 </div>
             </div>
         </div>

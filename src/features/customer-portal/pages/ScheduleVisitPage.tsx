@@ -3,6 +3,9 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { ChevronLeft, Check } from 'lucide-react';
 import Cal, { getCalApi } from "@calcom/embed-react";
 import { DealerSelector, Dealer } from '../components/DealerSelector';
+import { appointmentApi } from '../services/appointmentApi';
+import { useSelector } from 'react-redux';
+import { RootState } from '../../../store';
 
 const ScheduleVisitPage = () => {
     const navigate = useNavigate();
@@ -10,6 +13,9 @@ const ScheduleVisitPage = () => {
     const car = state?.car;
     const [selectedDealer, setSelectedDealer] = useState<Dealer | null>(null);
     const [selectedDate, setSelectedDate] = useState<string | null>(null);
+    const [isSubmitting, setIsSubmitting] = useState(false);
+
+    const { user } = useSelector((state: RootState) => state.auth);
 
     const containerRef = useRef<HTMLDivElement>(null);
 
@@ -20,8 +26,9 @@ const ScheduleVisitPage = () => {
 
             cal("on", {
                 action: "dateSelected" as any,
-                callback: () => {
-                    setSelectedDate(new Date().toISOString());
+                callback: (e: any) => {
+                    const date = e.detail?.date || new Date().toISOString();
+                    setSelectedDate(date);
                     // Scroll to time slots when a date is picked
                     setTimeout(() => {
                         if (containerRef.current) {
@@ -33,12 +40,38 @@ const ScheduleVisitPage = () => {
         })();
     }, []);
 
-    const handleConfirm = () => {
+    const handleConfirm = async () => {
         if (!selectedDealer || !selectedDate) return;
 
-        console.log("Confirming appointment:", { dealer: selectedDealer, date: selectedDate });
-        // Backend integration would go here
-        alert("Your request has been sent to the dealership!");
+        if (!user) {
+            // Store return url and redirect to login
+            // For now just alert
+            alert("Please log in to schedule a visit.");
+            navigate('/login');
+            return;
+        }
+
+        setIsSubmitting(true);
+        try {
+            await appointmentApi.createAppointment({
+                userId: user.id || user.username, // Fallback if id missing
+                dealershipId: selectedDealer.id,
+                salesPersonId: undefined, // Assign automatically or later
+                date: selectedDate.split('T')[0],
+                time: selectedDate.split('T')[1]?.substring(0, 5) || '10:00', // Basic parsing
+                status: 'SCHEDULED',
+                type: 'TEST_DRIVE',
+                notes: car ? `Test drive for ${car.year} ${car.make} ${car.model}` : 'General Visit'
+            });
+
+            alert("Your visit has been scheduled successfully!");
+            navigate('/customer-portal');
+        } catch (error) {
+            console.error("Error scheduling visit:", error);
+            alert("Failed to schedule visit. Please try again.");
+        } finally {
+            setIsSubmitting(false);
+        }
     };
 
     return (
@@ -101,14 +134,14 @@ const ScheduleVisitPage = () => {
             <div className={`fixed bottom-8 right-8 z-50 transition-all duration-500 transform ${selectedDate ? 'translate-y-0 opacity-100' : 'translate-y-20 opacity-0 pointer-events-none'}`}>
                 <button
                     onClick={handleConfirm}
-                    disabled={!selectedDealer}
+                    disabled={!selectedDealer || isSubmitting}
                     className={`flex items-center gap-2 px-6 py-3 rounded-full font-bold shadow-2xl ring-4 ring-white transition-all ${selectedDealer
                         ? 'bg-indigo-600 text-white hover:bg-indigo-700 hover:scale-105'
                         : 'bg-slate-300 text-slate-500 cursor-not-allowed'
                         }`}
                 >
-                    <span>{selectedDealer ? 'Confirm Appointment' : 'Select a Dealer'}</span>
-                    {selectedDealer && <Check className="w-5 h-5" />}
+                    <span>{isSubmitting ? 'Scheduling...' : (selectedDealer ? 'Confirm Appointment' : 'Select a Dealer')}</span>
+                    {selectedDealer && !isSubmitting && <Check className="w-5 h-5" />}
                 </button>
             </div>
         </div>

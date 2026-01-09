@@ -1,45 +1,9 @@
-import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { VoiceCRMChat } from '../components/VoiceCRMChat';
-import { voiceCrmApi } from '../services/voiceCrmApi';
-import { Package, FileText, Loader2, AlertCircle } from 'lucide-react';
+import { Package, FileText } from 'lucide-react';
 
 const VoiceCRMPage = () => {
-    const [showInventory, setShowInventory] = useState(false);
-    const [showDeals, setShowDeals] = useState(false);
-    const [inventory, setInventory] = useState<any[]>([]);
-    const [deals, setDeals] = useState<any[]>([]);
-    const [loading, setLoading] = useState(false);
-    const [error, setError] = useState<string | null>(null);
-
-    const fetchInventory = async () => {
-        setLoading(true);
-        setError(null);
-        try {
-            const data = await voiceCrmApi.getInventory();
-            setInventory(data);
-            setShowInventory(true);
-            setShowDeals(false);
-        } catch (err: any) {
-            setError(err.response?.data?.message || err.message || 'Failed to fetch inventory');
-        } finally {
-            setLoading(false);
-        }
-    };
-
-    const fetchDeals = async () => {
-        setLoading(true);
-        setError(null);
-        try {
-            const data = await voiceCrmApi.getDeals();
-            setDeals(data);
-            setShowDeals(true);
-            setShowInventory(false);
-        } catch (err: any) {
-            setError(err.response?.data?.message || err.message || 'Failed to fetch deals');
-        } finally {
-            setLoading(false);
-        }
-    };
+    const navigate = useNavigate();
 
     return (
         <div className="space-y-6">
@@ -67,18 +31,16 @@ const VoiceCRMPage = () => {
 
                         <div className="space-y-3">
                             <button
-                                onClick={fetchInventory}
-                                disabled={loading}
-                                className="w-full flex items-center gap-3 px-4 py-3 bg-indigo-50 text-indigo-700 rounded-lg hover:bg-indigo-100 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                                onClick={() => navigate('/sales-manager/voice-crm/inventory')}
+                                className="w-full flex items-center gap-3 px-4 py-3 bg-indigo-50 text-indigo-700 rounded-lg hover:bg-indigo-100 transition-colors"
                             >
                                 <Package className="w-5 h-5" />
                                 <span className="font-medium">View Inventory</span>
                             </button>
 
                             <button
-                                onClick={fetchDeals}
-                                disabled={loading}
-                                className="w-full flex items-center gap-3 px-4 py-3 bg-emerald-50 text-emerald-700 rounded-lg hover:bg-emerald-100 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                                onClick={() => navigate('/sales-manager/voice-crm/deals')}
+                                className="w-full flex items-center gap-3 px-4 py-3 bg-emerald-50 text-emerald-700 rounded-lg hover:bg-emerald-100 transition-colors"
                             >
                                 <FileText className="w-5 h-5" />
                                 <span className="font-medium">View Deals</span>
@@ -111,66 +73,6 @@ const VoiceCRMPage = () => {
                             </div>
                         </div>
                     </div>
-
-                    {/* Data Display */}
-                    {(showInventory || showDeals) && (
-                        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 max-h-96 overflow-y-auto">
-                            <div className="flex items-center justify-between mb-4">
-                                <h3 className="text-lg font-bold text-slate-900">
-                                    {showInventory ? 'Inventory' : 'Deals'}
-                                </h3>
-                                <button
-                                    onClick={() => {
-                                        setShowInventory(false);
-                                        setShowDeals(false);
-                                    }}
-                                    className="text-sm text-slate-500 hover:text-slate-700"
-                                >
-                                    Close
-                                </button>
-                            </div>
-
-                            {loading && (
-                                <div className="flex items-center justify-center py-8">
-                                    <Loader2 className="w-6 h-6 text-indigo-600 animate-spin" />
-                                </div>
-                            )}
-
-                            {error && (
-                                <div className="flex items-center gap-2 text-red-600 bg-red-50 p-3 rounded-lg">
-                                    <AlertCircle className="w-5 h-5" />
-                                    <span className="text-sm">{error}</span>
-                                </div>
-                            )}
-
-                            {!loading && !error && (
-                                <div className="space-y-2">
-                                    {showInventory && inventory.length === 0 && (
-                                        <p className="text-sm text-slate-500 text-center py-4">No inventory items found</p>
-                                    )}
-                                    {showDeals && deals.length === 0 && (
-                                        <p className="text-sm text-slate-500 text-center py-4">No deals found</p>
-                                    )}
-
-                                    {showInventory && inventory.map((item, index) => (
-                                        <div key={index} className="p-3 bg-slate-50 rounded-lg">
-                                            <pre className="text-xs text-slate-700 overflow-x-auto">
-                                                {JSON.stringify(item, null, 2)}
-                                            </pre>
-                                        </div>
-                                    ))}
-
-                                    {showDeals && deals.map((deal, index) => (
-                                        <div key={index} className="p-3 bg-slate-50 rounded-lg">
-                                            <pre className="text-xs text-slate-700 overflow-x-auto">
-                                                {JSON.stringify(deal, null, 2)}
-                                            </pre>
-                                        </div>
-                                    ))}
-                                </div>
-                            )}
-                        </div>
-                    )}
                 </div>
             </div>
         </div>
