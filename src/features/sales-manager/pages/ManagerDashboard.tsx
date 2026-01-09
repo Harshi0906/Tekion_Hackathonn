@@ -246,6 +246,7 @@ const ManagerDashboard = () => {
                         </div>
                     </PremiumCard>
                 </div>
+            </div>
 
                 {/* Sidebar: Stats & Insights */}
                 <div className="space-y-6">
