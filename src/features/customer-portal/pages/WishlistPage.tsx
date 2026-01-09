@@ -35,9 +35,9 @@ const WishlistPage = () => {
                     <motion.div
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
-                        className="text-center py-32 bg-white  rounded-2xl border border-slate-200 "
+                        className="flex flex-col items-center justify-center py-32 bg-white rounded-2xl border border-slate-200"
                     >
-                        <Heart className="w-16 h-16 text-slate-300 mx-auto mb-4" />
+                        <Heart className="w-16 h-16 text-slate-300 mb-4" />
                         <p className="text-xl text-slate-500 mb-6">Your wishlist is empty.</p>
                         <Link to="/customer-portal">
                             <PremiumButton>

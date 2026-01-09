@@ -1,7 +1,4 @@
-
 import { motion } from 'framer-motion';
-import { ChevronRight } from 'lucide-react';
-import { PremiumButton } from '../../../components/ui/PremiumButton';
 
 export const HeroSection = () => {
     return (
@@ -40,15 +37,7 @@ export const HeroSection = () => {
                         Discover a curated collection of premium vehicles designed for performance, comfort, and reliability. Your perfect drive awaits.
                     </p>
 
-                    <div className="flex flex-wrap gap-4 pt-4">
-                        <PremiumButton className="px-8 py-3 text-base">
-                            Explore Cars
-                            <ChevronRight className="ml-2 w-4 h-4" />
-                        </PremiumButton>
-                        <button className="px-8 py-3 rounded-xl border border-white/20 hover:bg-white/10 text-white font-medium transition-all backdrop-blur-sm">
-                            Watch Video
-                        </button>
-                    </div>
+
                 </motion.div>
             </div>
         </section>

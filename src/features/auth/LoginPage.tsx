@@ -4,7 +4,7 @@ import { RootState } from '../../store';
 import { useNavigate, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { GoogleLogin } from '@react-oauth/google';
-import { Mail, Lock, Car } from 'lucide-react';
+import { Mail, Lock } from 'lucide-react';
 import { loginUser, loginWithGoogle } from './authSlice';
 import { AppDispatch } from '../../store';
 import { PremiumButton } from '../../components/ui/PremiumButton';
@@ -92,7 +92,7 @@ const LoginPage = () => {
                         transition={{ delay: 0.5 }}
                     >
                         <div className="flex items-center gap-3 mb-6">
-                            <Car className="w-8 h-8 text-white" />
+                            <img src="/logo.png" alt="TEKO Logo" className="w-10 h-10 object-contain brightness-0 invert" />
                             <span className="text-3xl font-bold text-white tracking-wide">
                                 TEKO<span className="font-normal opacity-80">AUTO</span>
                             </span>

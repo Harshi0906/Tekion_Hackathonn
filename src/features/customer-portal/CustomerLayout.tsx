@@ -11,14 +11,15 @@ const CustomerLayout = () => {
     const location = useLocation();
     const dispatch = useDispatch();
     const wishlistItems = useSelector((state: RootState) => state.wishlist.items);
+    const bookings = useSelector((state: RootState) => state.bookings?.items || []);
     const user = useSelector((state: RootState) => state.auth.user);
     const [isProfileOpen, setIsProfileOpen] = useState(false);
     const dropdownRef = useRef<HTMLDivElement>(null);
 
     const navItems = [
         { path: '/customer-portal', label: 'Home', icon: Car },
-        { path: '/customer-portal/wishlist', label: 'Wishlist', icon: Heart },
-        { path: '/customer-portal/my-vehicles', label: 'My Bookings', icon: Calendar },
+        { path: '/customer-portal/wishlist', label: 'Wishlist', icon: Heart, count: wishlistItems.length },
+        { path: '/customer-portal/my-vehicles', label: 'My Bookings', icon: Calendar, count: bookings.length },
     ];
 
     // Close dropdown when clicking outside
@@ -51,7 +52,7 @@ const CustomerLayout = () => {
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="flex items-center justify-between h-20">
                         <Link to="/" className="flex items-center gap-2 group">
-                            <Car className="w-6 h-6 text-slate-900" />
+                            <img src="/logo.png" alt="TEKO Logo" className="w-8 h-8 object-contain" />
                             <span className="text-xl font-bold tracking-wide text-slate-900">
                                 TEKO<span className="font-normal opacity-80">AUTO</span>
                             </span>
@@ -71,11 +72,11 @@ const CustomerLayout = () => {
                                                 }`}
                                         >
                                             <div className="flex items-center space-x-2">
-                                                <item.icon className={`h-4 w-4 ${item.label === 'Wishlist' && isActive ? 'fill-current' : ''}`} />
+                                                <item.icon className={`h-4 w-4 ${isActive ? 'fill-current' : ''}`} />
                                                 <span>{item.label}</span>
-                                                {item.label === 'Wishlist' && wishlistItems.length > 0 && (
+                                                {item.count !== undefined && item.count > 0 && (
                                                     <span className="absolute -top-1 -right-1 bg-rose-500 text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center shadow-sm">
-                                                        {wishlistItems.length}
+                                                        {item.count}
                                                     </span>
                                                 )}
                                             </div>
