@@ -10,6 +10,7 @@ const CustomerLayout = () => {
     const location = useLocation();
     const dispatch = useDispatch();
     const wishlistItems = useSelector((state: RootState) => state.wishlist.items);
+    const user = useSelector((state: RootState) => state.auth.user);
     const [isProfileOpen, setIsProfileOpen] = useState(false);
     const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -105,8 +106,8 @@ const CustomerLayout = () => {
                                             className="absolute right-0 mt-2 w-56 bg-white dark:bg-slate-900 rounded-2xl shadow-xl border border-slate-100 dark:border-slate-800 p-2 z-50 overflow-hidden"
                                         >
                                             <div className="px-3 py-2 border-b border-slate-100 dark:border-slate-800 mb-1">
-                                                <p className="text-sm font-semibold text-slate-900 dark:text-white">Customer Account</p>
-                                                <p className="text-xs text-slate-500 dark:text-slate-400 truncate">customer@example.com</p>
+                                                <p className="text-sm font-semibold text-slate-900 dark:text-white">{user?.username || 'Customer Account'}</p>
+                                                <p className="text-xs text-slate-500 dark:text-slate-400 truncate">{user?.email || 'customer@example.com'}</p>
                                             </div>
 
                                             <Link

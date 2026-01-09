@@ -11,19 +11,36 @@ import SalesPipelinePage from './features/sales/SalesPipelinePage'
 import ServicePage from './features/service/ServicePage'
 import SettingsPage from './features/settings/SettingsPage'
 import ProtectedRoute from './features/auth/ProtectedRoute'
+import ForgotPasswordPage from './features/auth/ForgotPasswordPage'
 
 function App() {
     return (
         <Router>
             <Routes>
                 <Route path="/" element={<LoginPage />} />
+                <Route path="/login" element={<LoginPage />} />
+                <Route path="/forgot-password" element={<ForgotPasswordPage />} />
                 <Route path="/welcome" element={<LandingPage />} />
 
                 {/* Customer Portal Routes */}
-                <Route path="/customer-portal/*" element={<CustomerRoutes />} />
+                <Route
+                    path="/customer-portal/*"
+                    element={
+                        <ProtectedRoute allowedRoles={['ROLE_CUSTOMER', 'ROLE_USER']}>
+                            <CustomerRoutes />
+                        </ProtectedRoute>
+                    }
+                />
 
                 {/* Sales Manager Routes */}
-                <Route path="/sales-manager/*" element={<SalesManagerRoutes />} />
+                <Route
+                    path="/sales-manager/*"
+                    element={
+                        <ProtectedRoute allowedRoles={['ROLE_SALES']}>
+                            <SalesManagerRoutes />
+                        </ProtectedRoute>
+                    }
+                />
 
                 <Route element={<ProtectedRoute><Layout /></ProtectedRoute>}>
                     {/* <Route path="/" element={<Navigate to="/dashboard" replace />} /> Remove this redirect */}
