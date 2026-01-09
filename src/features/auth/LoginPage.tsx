@@ -23,15 +23,15 @@ const LoginPage = () => {
 
     useEffect(() => {
         if (isAuthenticated && user) {
-            const hasSalesRole = user.roles?.includes('ROLE_SALES');
-            const hasCustomerRole = user.roles?.includes('ROLE_CUSTOMER');
+            const roles = user.roles || [];
 
-            if (hasSalesRole) {
+            if (roles.includes('ROLE_ADMIN')) {
+                navigate('/dashboard', { replace: true });
+            } else if (roles.includes('ROLE_SALES') || roles.includes('ROLE_SALES_MANAGER')) {
                 navigate('/sales-manager', { replace: true });
-            } else if (hasCustomerRole) {
+            } else if (roles.includes('ROLE_CUSTOMER') || roles.includes('ROLE_USER')) {
                 navigate('/customer-portal', { replace: true });
             }
-            // Fallback navigate('/welcome') removed to prevent unexpected loops
         }
     }, [isAuthenticated, user, navigate]);
 
@@ -50,7 +50,7 @@ const LoginPage = () => {
 
     const handleLogin = (e: React.FormEvent) => {
         e.preventDefault();
-        dispatch(loginUser({ username: email, password, rememberMe }));
+        dispatch(loginUser({ email, password, rememberMe }));
     };
 
     const handleGoogleSuccess = async (credentialResponse: any) => {
