@@ -39,19 +39,19 @@ const CustomerLayout = () => {
     };
 
     return (
-        <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white pb-20 relative overflow-hidden">
+        <div className="min-h-screen bg-slate-50 text-slate-900 pb-20 relative overflow-hidden">
             {/* Background Gradients */}
             <div className="fixed top-0 left-0 w-full h-full overflow-hidden pointer-events-none z-0">
                 <div className="absolute top-[10%] right-[10%] w-[500px] h-[500px] bg-indigo-500/5 rounded-full blur-[120px]" />
                 <div className="absolute bottom-[10%] left-[10%] w-[400px] h-[400px] bg-blue-500/5 rounded-full blur-[100px]" />
             </div>
 
-            <nav className="sticky top-0 z-50 bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl border-b border-slate-200 dark:border-slate-800">
+            <nav className="sticky top-0 z-50 bg-white/80 backdrop-blur-xl border-b border-slate-200">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="flex items-center justify-between h-20">
                         <Link to="/" className="flex items-center gap-2 group">
-                            <Car className="w-6 h-6 text-slate-900 dark:text-white" />
-                            <span className="text-xl font-bold tracking-wide text-slate-900 dark:text-white">
+                            <Car className="w-6 h-6 text-slate-900" />
+                            <span className="text-xl font-bold tracking-wide text-slate-900">
                                 TEKO<span className="font-normal opacity-80">AUTO</span>
                             </span>
                         </Link>
@@ -65,8 +65,8 @@ const CustomerLayout = () => {
                                             key={item.path}
                                             to={item.path}
                                             className={`relative px-5 py-2.5 rounded-full text-sm font-medium transition-all duration-300 ${isActive
-                                                ? 'text-white bg-slate-900 dark:bg-white dark:text-slate-900 shadow-lg shadow-slate-200 dark:shadow-none'
-                                                : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
+                                                ? 'text-white bg-slate-900 shadow-lg shadow-slate-200'
+                                                : 'text-slate-600 hover:bg-slate-100'
                                                 }`}
                                         >
                                             <div className="flex items-center space-x-2">
@@ -87,10 +87,10 @@ const CustomerLayout = () => {
                             <div className="relative" ref={dropdownRef}>
                                 <button
                                     onClick={() => setIsProfileOpen(!isProfileOpen)}
-                                    className="flex items-center gap-2 pl-4 border-l border-slate-200 dark:border-slate-800 outline-none"
+                                    className="flex items-center gap-2 pl-4 border-l border-slate-200 outline-none"
                                 >
                                     <div className="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-500 to-violet-500 p-[2px]">
-                                        <div className="w-full h-full rounded-full bg-white dark:bg-slate-900 flex items-center justify-center">
+                                        <div className="w-full h-full rounded-full bg-white flex items-center justify-center">
                                             <User className="w-4 h-4 text-indigo-500" />
                                         </div>
                                     </div>
@@ -104,17 +104,17 @@ const CustomerLayout = () => {
                                             animate={{ opacity: 1, y: 0, scale: 1 }}
                                             exit={{ opacity: 0, y: 10, scale: 0.95 }}
                                             transition={{ duration: 0.2 }}
-                                            className="absolute right-0 mt-2 w-56 bg-white dark:bg-slate-900 rounded-2xl shadow-xl border border-slate-100 dark:border-slate-800 p-2 z-50 overflow-hidden"
+                                            className="absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-xl border border-slate-100 p-2 z-50 overflow-hidden"
                                         >
-                                            <div className="px-3 py-2 border-b border-slate-100 dark:border-slate-800 mb-1">
-                                                <p className="text-sm font-semibold text-slate-900 dark:text-white">{user?.username || 'Customer Account'}</p>
-                                                <p className="text-xs text-slate-500 dark:text-slate-400 truncate">{user?.email || 'customer@example.com'}</p>
+                                            <div className="px-3 py-2 border-b border-slate-100 mb-1">
+                                                <p className="text-sm font-semibold text-slate-900">{user?.username || 'Customer Account'}</p>
+                                                <p className="text-xs text-slate-500 truncate">{user?.email || 'customer@example.com'}</p>
                                             </div>
 
                                             <Link
                                                 to="/customer-portal/my-vehicles"
                                                 onClick={() => setIsProfileOpen(false)}
-                                                className="flex items-center gap-3 px-3 py-2 text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-xl transition-colors"
+                                                className="flex items-center gap-3 px-3 py-2 text-sm text-slate-600 hover:bg-slate-50 rounded-xl transition-colors"
                                             >
                                                 <Gauge className="w-4 h-4" />
                                                 Check your car
@@ -122,7 +122,7 @@ const CustomerLayout = () => {
 
                                             <button
                                                 onClick={handleLogout}
-                                                className="w-full flex items-center gap-3 px-3 py-2 text-sm text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/10 rounded-xl transition-colors mt-1"
+                                                className="w-full flex items-center gap-3 px-3 py-2 text-sm text-rose-600 hover:bg-rose-50 rounded-xl transition-colors mt-1"
                                             >
                                                 <LogOut className="w-4 h-4" />
                                                 Logout

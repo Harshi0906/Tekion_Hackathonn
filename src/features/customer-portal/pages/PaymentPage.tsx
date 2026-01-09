@@ -145,7 +145,7 @@ const PaymentPage = () => {
                 <motion.div
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className="bg-white dark:bg-slate-900 rounded-[2.5rem] border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden"
+                    className="bg-white  rounded-[2.5rem] border border-slate-200  shadow-2xl overflow-hidden"
                 >
                     <div className="bg-indigo-600 p-12 text-center relative overflow-hidden">
                         <div className="absolute top-0 left-0 w-full h-full opacity-10 pointer-events-none">
@@ -176,20 +176,20 @@ const PaymentPage = () => {
                                             <img src={mainImage} alt={car.name} className="w-full h-full object-cover" />
                                         </div>
                                         <div>
-                                            <p className="font-bold text-slate-900 dark:text-white">{car.name}</p>
+                                            <p className="font-bold text-slate-900 ">{car.name}</p>
                                             <p className="text-sm text-slate-500">2024 Model • Luxury</p>
                                         </div>
                                     </div>
-                                    <div className="pt-4 border-t border-dashed border-slate-200 dark:border-slate-700">
+                                    <div className="pt-4 border-t border-dashed border-slate-200 ">
                                         <div className="flex justify-between text-sm mb-2">
                                             <span className="text-slate-500">Subtotal</span>
-                                            <span className="font-semibold text-slate-900 dark:text-white">{displayPrice}</span>
+                                            <span className="font-semibold text-slate-900 ">{displayPrice}</span>
                                         </div>
                                         <div className="flex justify-between text-sm mb-2">
                                             <span className="text-slate-500">Delivery & Fees</span>
-                                            <span className="font-semibold text-slate-900 dark:text-white">$1,845</span>
+                                            <span className="font-semibold text-slate-900 ">$1,845</span>
                                         </div>
-                                        <div className="flex justify-between text-xl font-black text-indigo-600 dark:text-indigo-400 mt-4">
+                                        <div className="flex justify-between text-xl font-black text-indigo-600  mt-4">
                                             <span>Total Paid</span>
                                             <span>{displayPrice}</span>
                                         </div>
@@ -202,16 +202,16 @@ const PaymentPage = () => {
                                     <h3 className="text-sm font-bold text-slate-400 uppercase tracking-widest mb-4">What's Next?</h3>
                                     <div className="space-y-4">
                                         <div className="flex gap-4">
-                                            <div className="w-8 h-8 rounded-full bg-indigo-50 dark:bg-indigo-900/30 flex items-center justify-center flex-shrink-0">
-                                                <span className="text-indigo-600 dark:text-indigo-400 font-bold text-xs">01</span>
+                                            <div className="w-8 h-8 rounded-full bg-indigo-50  flex items-center justify-center flex-shrink-0">
+                                                <span className="text-indigo-600  font-bold text-xs">01</span>
                                             </div>
-                                            <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">Our sales concierge will reach out within 2 hours to confirm delivery.</p>
+                                            <p className="text-sm text-slate-600  mt-1">Our sales concierge will reach out within 2 hours to confirm delivery.</p>
                                         </div>
                                         <div className="flex gap-4">
-                                            <div className="w-8 h-8 rounded-full bg-indigo-50 dark:bg-indigo-900/30 flex items-center justify-center flex-shrink-0">
-                                                <span className="text-indigo-600 dark:text-indigo-400 font-bold text-xs">02</span>
+                                            <div className="w-8 h-8 rounded-full bg-indigo-50  flex items-center justify-center flex-shrink-0">
+                                                <span className="text-indigo-600  font-bold text-xs">02</span>
                                             </div>
-                                            <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">Track your vehicle progress in the "My Garage" section.</p>
+                                            <p className="text-sm text-slate-600  mt-1">Track your vehicle progress in the "My Garage" section.</p>
                                         </div>
                                     </div>
                                 </div>
@@ -227,7 +227,7 @@ const PaymentPage = () => {
                             </PremiumButton>
                             <PremiumButton
                                 variant="outline"
-                                className="flex-1 py-4 text-base border-slate-200 dark:border-slate-800"
+                                className="flex-1 py-4 text-base border-slate-200 "
                                 onClick={() => navigate('/customer-portal/my-vehicles')}
                             >
                                 Go to My Garage
@@ -245,17 +245,17 @@ const PaymentPage = () => {
                 <motion.div
                     initial={{ opacity: 0, scale: 0.9 }}
                     animate={{ opacity: 1, scale: 1 }}
-                    className="bg-white dark:bg-slate-900 p-12 rounded-[2.5rem] border border-rose-100 dark:border-rose-900/30 shadow-2xl shadow-rose-500/5"
+                    className="bg-white  p-12 rounded-[2.5rem] border border-rose-100  shadow-2xl shadow-rose-500/5"
                 >
-                    <div className="w-24 h-24 bg-rose-50 dark:bg-rose-900/20 rounded-full flex items-center justify-center mx-auto mb-8">
+                    <div className="w-24 h-24 bg-rose-50  rounded-full flex items-center justify-center mx-auto mb-8">
                         <AlertCircle className="w-12 h-12 text-rose-500" />
                     </div>
-                    <h2 className="text-3xl font-black text-slate-900 dark:text-white mb-4">Payment Failed</h2>
-                    <p className="text-slate-500 dark:text-slate-400 mb-10 text-lg leading-relaxed">{errorMessage}</p>
+                    <h2 className="text-3xl font-black text-slate-900  mb-4">Payment Failed</h2>
+                    <p className="text-slate-500  mb-10 text-lg leading-relaxed">{errorMessage}</p>
 
                     <div className="flex flex-col sm:flex-row gap-4">
                         <PremiumButton
-                            className="flex-1 py-4 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100"
+                            className="flex-1 py-4 bg-slate-900 hover:bg-slate-800   "
                             onClick={() => {
                                 const url = new URL(window.location.href);
                                 url.search = '';
@@ -287,9 +287,9 @@ const PaymentPage = () => {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
             <button
                 onClick={() => navigate('/customer-portal')}
-                className="flex items-center text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white mb-8 transition-colors group"
+                className="flex items-center text-slate-500 hover:text-slate-900   mb-8 transition-colors group"
             >
-                <div className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center mr-3 group-hover:bg-slate-200 dark:group-hover:bg-slate-700 transition-colors">
+                <div className="w-8 h-8 rounded-full bg-slate-100  flex items-center justify-center mr-3 group-hover:bg-slate-200  transition-colors">
                     <ChevronLeft className="w-4 h-4" />
                 </div>
                 <span className="font-medium">Back</span>
@@ -297,8 +297,8 @@ const PaymentPage = () => {
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
                 <div className="lg:col-span-5 space-y-6">
-                    <h1 className="text-4xl font-bold text-slate-900 dark:text-white tracking-tight">Checkout</h1>
-                    <p className="text-slate-500 dark:text-slate-400">Review your order details and complete your purchase securely.</p>
+                    <h1 className="text-4xl font-bold text-slate-900  tracking-tight">Checkout</h1>
+                    <p className="text-slate-500 ">Review your order details and complete your purchase securely.</p>
 
                     <PremiumCard className="overflow-hidden border-none shadow-2xl">
                         <div className="aspect-[16/10] relative">
@@ -311,46 +311,46 @@ const PaymentPage = () => {
                         </div>
                         <div className="p-8">
                             <div className="space-y-4">
-                                <div className="flex justify-between items-center pb-4 border-b border-slate-100 dark:border-slate-800">
+                                <div className="flex justify-between items-center pb-4 border-b border-slate-100 ">
                                     <span className="text-slate-500 font-medium">Retail Price</span>
-                                    <span className="text-slate-900 dark:text-white font-bold">{displayPrice}</span>
+                                    <span className="text-slate-900  font-bold">{displayPrice}</span>
                                 </div>
-                                <div className="flex justify-between items-center pb-4 border-b border-slate-100 dark:border-slate-800">
+                                <div className="flex justify-between items-center pb-4 border-b border-slate-100 ">
                                     <div className="flex flex-col">
                                         <span className="text-slate-500 font-medium">Destination & Prep</span>
                                         <span className="text-[10px] text-slate-400 uppercase tracking-wider">Fixed fee</span>
                                     </div>
-                                    <span className="text-slate-900 dark:text-white font-bold">$1,395</span>
+                                    <span className="text-slate-900  font-bold">$1,395</span>
                                 </div>
-                                <div className="flex justify-between items-center pb-4 border-b border-slate-100 dark:border-slate-800">
+                                <div className="flex justify-between items-center pb-4 border-b border-slate-100 ">
                                     <span className="text-slate-500 font-medium">Documentation Fee</span>
-                                    <span className="text-slate-900 dark:text-white font-bold">$450</span>
+                                    <span className="text-slate-900  font-bold">$450</span>
                                 </div>
                                 <div className="flex justify-between items-center pt-2">
-                                    <span className="text-slate-900 dark:text-white text-xl font-bold">Total Amount</span>
-                                    <span className="text-indigo-600 dark:text-indigo-400 text-3xl font-black">{displayPrice}</span>
+                                    <span className="text-slate-900  text-xl font-bold">Total Amount</span>
+                                    <span className="text-indigo-600  text-3xl font-black">{displayPrice}</span>
                                 </div>
                             </div>
                         </div>
                     </PremiumCard>
 
                     <div className="grid grid-cols-2 gap-4">
-                        <div className="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-100 dark:border-slate-800 flex items-center gap-3">
-                            <div className="w-10 h-10 rounded-xl bg-green-50 dark:bg-green-900/20 flex items-center justify-center">
+                        <div className="bg-white  p-4 rounded-2xl border border-slate-100  flex items-center gap-3">
+                            <div className="w-10 h-10 rounded-xl bg-green-50  flex items-center justify-center">
                                 <ShieldCheck className="w-5 h-5 text-green-500" />
                             </div>
                             <div>
                                 <p className="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Security</p>
-                                <p className="text-xs font-semibold text-slate-900 dark:text-white">SSL Encrypted</p>
+                                <p className="text-xs font-semibold text-slate-900 ">SSL Encrypted</p>
                             </div>
                         </div>
-                        <div className="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-100 dark:border-slate-800 flex items-center gap-3">
-                            <div className="w-10 h-10 rounded-xl bg-orange-50 dark:bg-orange-900/20 flex items-center justify-center">
+                        <div className="bg-white  p-4 rounded-2xl border border-slate-100  flex items-center gap-3">
+                            <div className="w-10 h-10 rounded-xl bg-orange-50  flex items-center justify-center">
                                 <CreditCard className="w-5 h-5 text-orange-500" />
                             </div>
                             <div>
                                 <p className="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Compliance</p>
-                                <p className="text-xs font-semibold text-slate-900 dark:text-white">PCI DSS Level 1</p>
+                                <p className="text-xs font-semibold text-slate-900 ">PCI DSS Level 1</p>
                             </div>
                         </div>
                     </div>
@@ -364,7 +364,7 @@ const PaymentPage = () => {
                                 initial={{ opacity: 0 }}
                                 animate={{ opacity: 1 }}
                                 exit={{ opacity: 0 }}
-                                className="bg-white dark:bg-slate-900 p-12 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xl flex flex-col items-center justify-center min-h-[400px]"
+                                className="bg-white  p-12 rounded-3xl border border-slate-200  shadow-xl flex flex-col items-center justify-center min-h-[400px]"
                             >
                                 <div className="space-y-6 text-center">
                                     <div className="relative">
@@ -372,7 +372,7 @@ const PaymentPage = () => {
                                         <div className="absolute inset-0 blur-xl bg-indigo-500/20 rounded-full" />
                                     </div>
                                     <div>
-                                        <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2">Preparing secure checkout</h3>
+                                        <h3 className="text-xl font-bold text-slate-900  mb-2">Preparing secure checkout</h3>
                                         <p className="text-slate-500">Establishing encrypted connection with Stripe...</p>
                                     </div>
                                 </div>
@@ -382,24 +382,24 @@ const PaymentPage = () => {
                                 key="form"
                                 initial={{ opacity: 0, x: 20 }}
                                 animate={{ opacity: 1, x: 0 }}
-                                className="bg-white dark:bg-slate-900 p-10 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl relative overflow-hidden"
+                                className="bg-white  p-10 rounded-3xl border border-slate-200  shadow-2xl relative overflow-hidden"
                             >
                                 <div className="absolute top-0 right-0 w-32 h-32 bg-indigo-500/5 rounded-full -mr-16 -mt-16 blur-3xl pointer-events-none" />
 
                                 <div className="relative z-10">
                                     <div className="flex items-center justify-between mb-8">
                                         <div>
-                                            <h2 className="text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-3">
+                                            <h2 className="text-2xl font-bold text-slate-900  flex items-center gap-3">
                                                 Credit or Debit Card
                                             </h2>
                                             <p className="text-slate-500 text-sm mt-1">Payments are processed by Stripe</p>
                                         </div>
                                         <div className="flex gap-2">
-                                            <div className="h-8 w-12 bg-slate-50 dark:bg-slate-800 rounded flex items-center justify-center border border-slate-100 dark:border-slate-700">
-                                                <div className="w-6 h-4 bg-slate-300 dark:bg-slate-600 rounded-sm" />
+                                            <div className="h-8 w-12 bg-slate-50  rounded flex items-center justify-center border border-slate-100 ">
+                                                <div className="w-6 h-4 bg-slate-300  rounded-sm" />
                                             </div>
-                                            <div className="h-8 w-12 bg-slate-50 dark:bg-slate-800 rounded flex items-center justify-center border border-slate-100 dark:border-slate-700">
-                                                <div className="w-6 h-4 bg-slate-300 dark:bg-slate-600 rounded-sm" />
+                                            <div className="h-8 w-12 bg-slate-50  rounded flex items-center justify-center border border-slate-100 ">
+                                                <div className="w-6 h-4 bg-slate-300  rounded-sm" />
                                             </div>
                                         </div>
                                     </div>
@@ -411,9 +411,9 @@ const PaymentPage = () => {
                                         <StripeCheckoutForm clientSecret={clientSecret} amount={displayPrice} onSuccess={handleSuccess} />
                                     </Elements>
 
-                                    <div className="mt-8 pt-6 border-t border-slate-100 dark:border-slate-800">
+                                    <div className="mt-8 pt-6 border-t border-slate-100 ">
                                         <p className="text-center text-[11px] text-slate-400 leading-relaxed uppercase tracking-widest font-bold">
-                                            By clicking pay, you agree to Teko Auto's <span className="text-slate-600 dark:text-slate-200 cursor-pointer">Terms of Service</span> and <span className="text-slate-600 dark:text-slate-200 cursor-pointer">Purchase Policy</span>.
+                                            By clicking pay, you agree to Teko Auto's <span className="text-slate-600  cursor-pointer">Terms of Service</span> and <span className="text-slate-600  cursor-pointer">Purchase Policy</span>.
                                         </p>
                                     </div>
                                 </div>
@@ -423,11 +423,11 @@ const PaymentPage = () => {
                                 key="error"
                                 initial={{ opacity: 0 }}
                                 animate={{ opacity: 1 }}
-                                className="bg-rose-50 dark:bg-rose-900/10 p-12 rounded-3xl border border-rose-100 dark:border-rose-900/30 text-center"
+                                className="bg-rose-50  p-12 rounded-3xl border border-rose-100  text-center"
                             >
                                 <AlertCircle className="w-12 h-12 text-rose-500 mx-auto mb-4" />
-                                <h3 className="text-xl font-bold text-rose-900 dark:text-rose-100 mb-2">Checkout Error</h3>
-                                <p className="text-rose-700 dark:text-rose-300 mb-6">{errorMessage || "We couldn't initialize the payment system. Please refresh the page or contact support."}</p>
+                                <h3 className="text-xl font-bold text-rose-900  mb-2">Checkout Error</h3>
+                                <p className="text-rose-700  mb-6">{errorMessage || "We couldn't initialize the payment system. Please refresh the page or contact support."}</p>
                                 <PremiumButton variant="outline" onClick={() => window.location.reload()}>
                                     Try Again
                                 </PremiumButton>
