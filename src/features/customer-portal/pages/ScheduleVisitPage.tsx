@@ -1,6 +1,6 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { ChevronLeft } from 'lucide-react';
+import { ChevronLeft, Check } from 'lucide-react';
 import Cal, { getCalApi } from "@calcom/embed-react";
 import { DealerSelector, Dealer } from '../components/DealerSelector';
 
@@ -9,13 +9,37 @@ const ScheduleVisitPage = () => {
     const { state } = useLocation();
     const car = state?.car;
     const [selectedDealer, setSelectedDealer] = useState<Dealer | null>(null);
+    const [selectedDate, setSelectedDate] = useState<string | null>(null);
+
+    const containerRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
         (async function () {
             const cal = await getCalApi({});
             cal("ui", { "styles": { "branding": { "brandColor": "#4F46E5" } }, "hideEventTypeDetails": false, "layout": "month_view" });
+
+            cal("on", {
+                action: "dateSelected" as any,
+                callback: () => {
+                    setSelectedDate(new Date().toISOString());
+                    // Scroll to time slots when a date is picked
+                    setTimeout(() => {
+                        if (containerRef.current) {
+                            containerRef.current.scrollTo({ top: 260, behavior: 'smooth' });
+                        }
+                    }, 600);
+                }
+            });
         })();
     }, []);
+
+    const handleConfirm = () => {
+        if (!selectedDealer || !selectedDate) return;
+
+        console.log("Confirming appointment:", { dealer: selectedDealer, date: selectedDate });
+        // Backend integration would go here
+        alert("Your request has been sent to the dealership!");
+    };
 
     return (
         <div className="min-h-screen bg-slate-50 p-4 md:p-8 font-sans">
@@ -40,7 +64,7 @@ const ScheduleVisitPage = () => {
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 h-[480px]">
                     {/* Left Section: Cal.com */}
                     <div className="bg-white rounded-xl border border-slate-200 shadow-lg overflow-hidden flex flex-col h-full">
-                        <div className="p-3 border-b border-slate-100 bg-white">
+                        <div className="px-2 py-1 border-b border-slate-100 bg-white">
                             <h1 className="text-lg font-bold text-slate-900">Select Date & Time</h1>
                             <p className="text-xs text-slate-500 mt-0.5">
                                 {selectedDealer
@@ -48,7 +72,7 @@ const ScheduleVisitPage = () => {
                                     : 'Please select a preferred dealer.'}
                             </p>
                         </div>
-                        <div className="flex-1 w-full bg-white relative overflow-y-auto">
+                        <div ref={containerRef} className="flex-1 w-full bg-white relative overflow-y-auto">
                             {!selectedDealer && (
                                 <div className="absolute inset-x-0 top-0 bg-indigo-50 border-b border-indigo-100 p-1.5 text-center text-[10px] text-indigo-700 z-10 flex items-center justify-center">
                                     <span className="inline-block w-1.5 h-1.5 rounded-full bg-indigo-600 mr-1.5 animate-pulse"></span>
@@ -71,6 +95,21 @@ const ScheduleVisitPage = () => {
                         />
                     </div>
                 </div>
+            </div>
+
+            {/* Confirm Floating Button */}
+            <div className={`fixed bottom-8 right-8 z-50 transition-all duration-500 transform ${selectedDate ? 'translate-y-0 opacity-100' : 'translate-y-20 opacity-0 pointer-events-none'}`}>
+                <button
+                    onClick={handleConfirm}
+                    disabled={!selectedDealer}
+                    className={`flex items-center gap-2 px-6 py-3 rounded-full font-bold shadow-2xl ring-4 ring-white transition-all ${selectedDealer
+                        ? 'bg-indigo-600 text-white hover:bg-indigo-700 hover:scale-105'
+                        : 'bg-slate-300 text-slate-500 cursor-not-allowed'
+                        }`}
+                >
+                    <span>{selectedDealer ? 'Confirm Appointment' : 'Select a Dealer'}</span>
+                    {selectedDealer && <Check className="w-5 h-5" />}
+                </button>
             </div>
         </div>
     );
