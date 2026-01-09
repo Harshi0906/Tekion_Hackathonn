@@ -12,7 +12,7 @@ export const cars = [
         id: '2',
         name: 'Porsche Taycan',
         price: 92550,
-        baseImage: 'https://images.unsplash.com/photo-1614200187524-dc411a4731ac?auto=format&fit=crop&q=80&w=800',
+        baseImage: 'https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?auto=format&fit=crop&q=80&w=800',
         rating: 4.8,
         specs: { range: '246 mi', acceleration: '2.6s', topSpeed: '161 mph' },
         description: "Pure emotion and maximum driving pleasure. The Taycan is ready for the future."
@@ -30,7 +30,7 @@ export const cars = [
         id: '4',
         name: 'Audi e-tron GT',
         price: 106500,
-        baseImage: 'https://images.unsplash.com/photo-1617042858100-36de91cc308a?auto=format&fit=crop&q=80&w=800',
+        baseImage: 'https://images.unsplash.com/photo-1590362891991-f776e747a588?auto=format&fit=crop&q=80&w=800',
         rating: 4.8,
         specs: { range: '238 mi', acceleration: '3.1s', topSpeed: '152 mph' },
         description: "Electric performance that inspires."
