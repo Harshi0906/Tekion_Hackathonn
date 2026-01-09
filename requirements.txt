@@ -1,0 +1,17 @@
+google-generativeai
+python-dotenv
+pymongo
+faker
+openai-whisper
+pyaudio
+numpy
+torch
+SpeechRecognition
+groq
+groq
+flask
+watchdog
+fastapi
+uvicorn
+python-multipart
+gunicorn

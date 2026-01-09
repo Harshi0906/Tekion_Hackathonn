@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoVoice CRM</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+    <div class="container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <i class="fa-solid fa-car-side"></i> AutoVoice
+            </div>
+            <nav>
+                <ul>
+                    <li class="active" onclick="showTab('inventory')"><i class="fa-solid fa-warehouse"></i> Inventory
+                    </li>
+                    <li onclick="showTab('deals')"><i class="fa-solid fa-handshake"></i> Active Deals</li>
+                    <li onclick="showTab('audit')"><i class="fa-solid fa-clock-rotate-left"></i> Audit Log</li>
+                </ul>
+            </nav>
+            <div class="voice-status">
+                <div class="status-dot"></div> AI Ready
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main>
+            <div class="top-bar">
+                <h1>Dashboard</h1>
+                <div class="user-profile">
+                    <span>Admin</span> <i class="fa-solid fa-circle-user"></i>
+                </div>
+            </div>
+
+            <!-- Voice Interaction Area -->
+            <div class="voice-section">
+                <div class="voice-wave" id="voiceWave">
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                </div>
+                <button id="recordBtn" class="record-btn">
+                    <i class="fa-solid fa-microphone"></i>
+                </button>
+                <div id="statusText" class="voice-status-text">Tap to Activate</div>
+                <div id="transcriptBox" class="transcript-box">
+                    <span class="transcript-user">System Ready...</span>
+                </div>
+            </div>
+
+            <!-- Dynamic Content Area -->
+            <div id="contentArea" class="content-area">
+                <!-- Inventory Table (Default) -->
+                <div id="inventory" class="tab-content active">
+                    <h2>Current Inventory</h2>
+                    <table class="glass-table">
+                        <thead>
+                            <tr>
+                                <th>Model</th>
+                                <th>Year</th>
+                                <th>Color</th>
+                                <th>Price</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inventoryTableBody">
+                            <!-- JS populates this -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div id="deals" class="tab-content">
+                    <h2>Active Deals</h2>
+                    <table class="glass-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Customer</th>
+                                <th>Vehicle</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dealsTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+    <script src="/static/script.js"></script>
+</body>
+
+</html>
