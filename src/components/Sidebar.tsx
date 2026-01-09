@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom'
-import { LayoutDashboard, Users, Workflow, Wrench, Settings, LogOut } from 'lucide-react'
+import { LayoutDashboard, LogOut } from 'lucide-react'
 import { useDispatch } from 'react-redux'
 import { logout } from '../features/auth/authSlice'
 
@@ -8,10 +8,6 @@ const Sidebar = () => {
 
     const navItems = [
         { to: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
-        { to: '/leads', icon: Users, label: 'Leads' },
-        { to: '/sales', icon: Workflow, label: 'Sales Pipeline' },
-        { to: '/service', icon: Wrench, label: 'Service' },
-        { to: '/settings', icon: Settings, label: 'Settings' },
     ]
 
     return (

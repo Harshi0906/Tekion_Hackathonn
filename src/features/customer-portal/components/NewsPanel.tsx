@@ -88,7 +88,6 @@ export const NewsPanel = () => {
                 ))}
             </div>
 
-
             <a
                 href="https://news.google.com/search?q=automotive+industry"
                 target="_blank"

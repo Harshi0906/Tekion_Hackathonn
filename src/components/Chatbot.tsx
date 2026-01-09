@@ -15,7 +15,7 @@ declare global {
 const Chatbot = () => {
     const [isOpen, setIsOpen] = useState(false);
     const [messages, setMessages] = useState([
-        { id: 1, text: "Hello! I'm TEK. How can I assist you with your car search today?", isBot: true }
+        { id: 1, text: "Hello! I'm Abi. How can I assist you with your car search today?", isBot: true }
     ]);
     const [input, setInput] = useState("");
     const [isListening, setIsListening] = useState(false);
@@ -72,10 +72,10 @@ const Chatbot = () => {
         setMessages(prev => [...prev, userMsg]);
         setInput("");
 
-        // TEK Logic
+        // Abi Logic
         setTimeout(() => {
             const lowerInput = userMsg.text.toLowerCase();
-            let responseText = "I'm TEK. I can help you check availability and details of our cars. Try asking 'Is the Porsche Taycan available?'";
+            let responseText = "I'm Abi. I can help you check availability and details of our cars. Try asking 'Is the Porsche Taycan available?'";
 
             // Check for availability questions
             const isAvailabilityQuestion = lowerInput.includes('available') || lowerInput.includes('have') || lowerInput.includes('stock');
@@ -126,7 +126,7 @@ const Chatbot = () => {
             >
                 <div className="absolute inset-0 rounded-full animate-ping bg-indigo-500 opacity-20" />
                 <MessageSquare className="w-6 h-6" />
-                <span className="sr-only">Open TEK Chat</span>
+                <span className="sr-only">Open Abi Chat</span>
             </motion.button>
 
             {/* Chat Drawer */}
@@ -158,7 +158,7 @@ const Chatbot = () => {
                                     </div>
                                     <div>
                                         <h3 className="font-bold text-slate-800 dark:text-white flex items-center gap-2">
-                                            TEK
+                                            Abi
                                         </h3>
                                         <p className="text-xs text-slate-500 flex items-center gap-1">
                                             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
