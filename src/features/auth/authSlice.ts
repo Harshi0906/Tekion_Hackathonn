@@ -9,6 +9,7 @@ export interface User {
     email: string
     roles: string[]
     token: string
+    accessToken?: string
     refreshToken: string
 }
 
@@ -42,7 +43,7 @@ export const loginUser = createAsyncThunk(
                 username: data.username,
                 email: data.email,
                 roles: data.roles,
-                token: data.token,
+                token: data.token || data.accessToken,
                 refreshToken: data.refreshToken
             };
             if (credentials.rememberMe) {
@@ -70,7 +71,7 @@ export const loginWithGoogle = createAsyncThunk(
                 username: data.username,
                 email: data.email,
                 roles: data.roles,
-                token: data.token,
+                token: data.token || data.accessToken,
                 refreshToken: data.refreshToken
             };
             if (payload.rememberMe) {

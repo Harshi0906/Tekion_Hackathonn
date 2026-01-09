@@ -17,30 +17,37 @@ interface Message {
     isBot: boolean;
 }
 
-// Function to parse simple markdown formatting
+// Function to parse simple markdown formatting and clean up output
 const parseMarkdown = (text: string) => {
-    const parts: (string | JSX.Element)[] = [];
-    let lastIndex = 0;
-    let key = 0;
+    if (!text) return [];
 
-    // Match **bold** text
+    // First, handle bold (**text**)
     const boldRegex = /\*\*(.*?)\*\*/g;
-    let match;
+    const items = text.split(boldRegex);
+    const parts: (string | JSX.Element)[] = [];
 
-    while ((match = boldRegex.exec(text)) !== null) {
-        // Add text before the match
-        if (match.index > lastIndex) {
-            parts.push(text.substring(lastIndex, match.index));
+    items.forEach((item, index) => {
+        if (index % 2 === 1) {
+            // This is the content inside **
+            parts.push(<strong key={`bold-${index}`} className="font-bold text-indigo-600 dark:text-indigo-400">{item}</strong>);
+        } else {
+            // This is regular text, but let's also handle italics (*text*) here if needed
+            // and strip any remaining orphaned double asterisks
+            let cleanedText = item.replace(/\*\*/g, '');
+
+            // Handle italics (*text*)
+            const italicRegex = /\*(.*?)\*/g;
+            const subItems = cleanedText.split(italicRegex);
+
+            subItems.forEach((subItem, subIndex) => {
+                if (subIndex % 2 === 1) {
+                    parts.push(<em key={`italic-${index}-${subIndex}`} className="italic">{subItem}</em>);
+                } else if (subItem) {
+                    parts.push(subItem);
+                }
+            });
         }
-        // Add bold text
-        parts.push(<strong key={key++} className="font-bold">{match[1]}</strong>);
-        lastIndex = match.index + match[0].length;
-    }
-
-    // Add remaining text
-    if (lastIndex < text.length) {
-        parts.push(text.substring(lastIndex));
-    }
+    });
 
     return parts.length > 0 ? parts : [text];
 };
@@ -109,12 +116,18 @@ const Chatbot = () => {
         setIsLoading(true);
 
         try {
+            // Construct history from current messages
+            const history = messages.map(m => m.text);
+
             const response = await fetch(AI_CHATBOT_URL, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
                 },
-                body: JSON.stringify({ text: userInput }),
+                body: JSON.stringify({
+                    text: userInput,
+                    history: history
+                }),
             });
 
             if (!response.ok) {

@@ -12,8 +12,11 @@ api.interceptors.request.use(
         const userStr = localStorage.getItem('user') || sessionStorage.getItem('user');
         if (userStr) {
             const user = JSON.parse(userStr);
-            if (user.token) {
-                config.headers.Authorization = `Bearer ${user.token}`;
+            const token = user.token || user.accessToken;
+            if (token) {
+                config.headers.Authoriz = `Bearer ${token}`;
+                // Keep Authorization as well just in case
+                config.headers.Authorization = `Bearer ${token}`;
             }
         }
         return config;
@@ -34,10 +37,12 @@ api.interceptors.response.use(
                     const response = await axios.post('http://localhost:8080/auth/refreshtoken', {
                         refreshToken: user.refreshToken,
                     });
-                    const { accessToken } = response.data;
-                    user.token = accessToken;
+                    const { accessToken, token } = response.data;
+                    const newToken = accessToken || token;
+                    user.token = newToken;
                     localStorage.setItem('user', JSON.stringify(user));
-                    originalRequest.headers.Authorization = `Bearer ${accessToken}`;
+                    originalRequest.headers.Authoriz = `Bearer ${newToken}`;
+                    originalRequest.headers.Authorization = `Bearer ${newToken}`;
                     return api(originalRequest);
                 }
             } catch (refreshError) {
