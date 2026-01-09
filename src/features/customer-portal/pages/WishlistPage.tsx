@@ -1,15 +1,20 @@
+import { useEffect } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Heart, Trash2 } from 'lucide-react';
-import { useSelector, useDispatch } from 'react-redux';
-import { Link } from 'react-router-dom'; // Import Link
 import { PremiumCard } from '../../../components/ui/PremiumCard';
 import { PremiumButton } from '../../../components/ui/PremiumButton';
-import { RootState } from '../../../store';
-import { toggleWishlist, clearWishlist } from '../../wishlist/wishlistSlice';
+import { RootState, AppDispatch } from '../../../store';
+import { toggleWishlist, clearWishlist, fetchWishlist } from '../../wishlist/wishlistSlice';
 
 const WishlistPage = () => {
-    const dispatch = useDispatch();
+    const dispatch = useDispatch<AppDispatch>();
     const wishlistItems = useSelector((state: RootState) => state.wishlist.items);
+
+    useEffect(() => {
+        dispatch(fetchWishlist());
+    }, [dispatch]);
 
     return (
         <div className="max-w-7xl mx-auto">

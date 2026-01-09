@@ -1,33 +1,59 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Calendar, Clock, User, Phone, Mail } from 'lucide-react';
+import { X, Calendar, Clock, User, Phone, Mail, Loader2 } from 'lucide-react';
 import { PremiumButton } from '../../../components/ui/PremiumButton';
+import { useSelector } from 'react-redux';
+import { RootState } from '../../../store';
+import api from '../../../lib/api';
 
 interface BookingModalProps {
     isOpen: boolean;
     onClose: () => void;
     carName?: string;
+    carId?: string;
     type: 'test-drive' | 'visit';
 }
 
-export const BookingModal = ({ isOpen, onClose, carName, type }: BookingModalProps) => {
+export const BookingModal = ({ isOpen, onClose, carName, carId, type }: BookingModalProps) => {
+    const user = useSelector((state: RootState) => state.auth.user);
     const [formData, setFormData] = useState({
-        name: '',
+        name: user?.username || '',
         phone: '',
-        email: '',
+        email: user?.email || '',
         date: '',
         time: '',
         notes: ''
     });
 
+    const [isSubmitting, setIsSubmitting] = useState(false);
     const [isSubmitted, setIsSubmitted] = useState(false);
+    const [error, setError] = useState('');
 
-    const handleSubmit = (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        // Simulate API call
-        setTimeout(() => {
+        setIsSubmitting(true);
+        setError('');
+
+        try {
+            await api.post('/visits', {
+                customerId: user?.id,
+                customerName: formData.name,
+                customerEmail: formData.email,
+                customerPhone: formData.phone,
+                carId: carId,
+                carName: carName,
+                preferredDate: formData.date,
+                preferredTime: formData.time,
+                notes: formData.notes,
+                status: 'PENDING'
+            });
             setIsSubmitted(true);
-        }, 1000);
+        } catch (err: any) {
+            console.error("Failed to schedule visit:", err);
+            setError(err.response?.data?.message || "Failed to schedule visit. Please try again.");
+        } finally {
+            setIsSubmitting(false);
+        }
     };
 
     return (
@@ -78,6 +104,12 @@ export const BookingModal = ({ isOpen, onClose, carName, type }: BookingModalPro
                                     </p>
 
                                     <form onSubmit={handleSubmit} className="space-y-4">
+                                        {error && (
+                                            <div className="p-3 bg-rose-50 dark:bg-rose-900/20 border border-rose-100 dark:border-rose-800 rounded-xl text-rose-600 dark:text-rose-400 text-sm flex items-center gap-2">
+                                                <X className="w-4 h-4 cursor-pointer" onClick={() => setError('')} />
+                                                {error}
+                                            </div>
+                                        )}
                                         <div className="space-y-2">
                                             <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Full Name</label>
                                             <div className="relative">
@@ -87,8 +119,9 @@ export const BookingModal = ({ isOpen, onClose, carName, type }: BookingModalPro
                                                     type="text"
                                                     value={formData.name}
                                                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                                                    className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 focus:ring-2 focus:ring-indigo-500 outline-none"
+                                                    className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 focus:ring-2 focus:ring-indigo-500 outline-none disabled:opacity-50"
                                                     placeholder="John Doe"
+                                                    disabled={isSubmitting}
                                                 />
                                             </div>
                                         </div>
@@ -103,8 +136,9 @@ export const BookingModal = ({ isOpen, onClose, carName, type }: BookingModalPro
                                                         type="tel"
                                                         value={formData.phone}
                                                         onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                                                        className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 focus:ring-2 focus:ring-indigo-500 outline-none"
+                                                        className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 focus:ring-2 focus:ring-indigo-500 outline-none disabled:opacity-50"
                                                         placeholder="+1 (555)..."
+                                                        disabled={isSubmitting}
                                                     />
                                                 </div>
                                             </div>
@@ -117,8 +151,9 @@ export const BookingModal = ({ isOpen, onClose, carName, type }: BookingModalPro
                                                         type="email"
                                                         value={formData.email}
                                                         onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                                                        className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 focus:ring-2 focus:ring-indigo-500 outline-none"
+                                                        className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 focus:ring-2 focus:ring-indigo-500 outline-none disabled:opacity-50"
                                                         placeholder="john@example.com"
+                                                        disabled={isSubmitting}
                                                     />
                                                 </div>
                                             </div>
@@ -134,7 +169,8 @@ export const BookingModal = ({ isOpen, onClose, carName, type }: BookingModalPro
                                                         type="date"
                                                         value={formData.date}
                                                         onChange={(e) => setFormData({ ...formData, date: e.target.value })}
-                                                        className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 focus:ring-2 focus:ring-indigo-500 outline-none"
+                                                        className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 focus:ring-2 focus:ring-indigo-500 outline-none disabled:opacity-50"
+                                                        disabled={isSubmitting}
                                                     />
                                                 </div>
                                             </div>
@@ -147,14 +183,19 @@ export const BookingModal = ({ isOpen, onClose, carName, type }: BookingModalPro
                                                         type="time"
                                                         value={formData.time}
                                                         onChange={(e) => setFormData({ ...formData, time: e.target.value })}
-                                                        className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 focus:ring-2 focus:ring-indigo-500 outline-none"
+                                                        className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 focus:ring-2 focus:ring-indigo-500 outline-none disabled:opacity-50"
+                                                        disabled={isSubmitting}
                                                     />
                                                 </div>
                                             </div>
                                         </div>
 
-                                        <PremiumButton type="submit" className="w-full mt-4">
-                                            Confirm Booking
+                                        <PremiumButton type="submit" className="w-full mt-4" disabled={isSubmitting}>
+                                            {isSubmitting ? (
+                                                <Loader2 className="w-5 h-5 animate-spin" />
+                                            ) : (
+                                                'Confirm Booking'
+                                            )}
                                         </PremiumButton>
                                     </form>
                                 </>
