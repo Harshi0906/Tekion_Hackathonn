@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Mic, Send, Calendar, Users, Target, TrendingUp, ChevronLeft, Car, Clock, UserCheck, AlertCircle, Loader2 } from 'lucide-react';
+import { Mic, Send, Calendar, Users, Target, TrendingUp, ChevronLeft, Car, Clock, UserCheck, Loader2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { PremiumCard } from '../../../components/ui/PremiumCard';
 import { PremiumButton } from '../../../components/ui/PremiumButton';
