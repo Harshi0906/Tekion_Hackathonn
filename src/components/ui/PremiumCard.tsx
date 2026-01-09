@@ -1,5 +1,4 @@
 import React from 'react';
-import { motion } from 'framer-motion';
 import { cn } from '../../lib/utils';
 
 interface PremiumCardProps {
@@ -16,18 +15,16 @@ export const PremiumCard: React.FC<PremiumCardProps> = ({
     onClick
 }) => {
     return (
-        <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            whileHover={hoverEffect ? { y: -5, transition: { duration: 0.2 } } : undefined}
+        <div
             onClick={onClick}
             className={cn(
-                "bg-white/80 backdrop-blur-xl border border-white/20 rounded-2xl shadow-xl shadow-slate-200/50 p-6",
-                "dark:bg-slate-900/80 dark:border-slate-700/50 dark:shadow-black/20",
+                "bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm transition-all duration-300",
+                hoverEffect && "hover:shadow-md hover:border-indigo-500/30 dark:hover:border-indigo-500/30",
+                "backdrop-blur-none", // Removed glassmorphism for cleaner, solid premium look
                 className
             )}
         >
             {children}
-        </motion.div>
+        </div>
     );
 };
