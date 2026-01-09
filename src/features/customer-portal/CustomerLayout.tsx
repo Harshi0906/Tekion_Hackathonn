@@ -5,6 +5,7 @@ import { RootState } from '../../store';
 import { useState, useRef, useEffect } from 'react';
 import { logout } from '../../features/auth/authSlice';
 import { motion, AnimatePresence } from 'framer-motion';
+import Chatbot from './components/Chatbot';
 
 const CustomerLayout = () => {
     const location = useLocation();
@@ -139,9 +140,10 @@ const CustomerLayout = () => {
             <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 relative z-10">
                 <Outlet />
             </main>
+
+            <Chatbot />
         </div>
     );
 };
 
 export default CustomerLayout;
-

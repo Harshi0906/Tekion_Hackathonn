@@ -1,4 +1,4 @@
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
+import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom'
 import LandingPage from './pages/LandingPage'
 import CustomerRoutes from './features/customer-portal/CustomerRoutes'
 import SalesManagerRoutes from './features/sales-manager/SalesManagerRoutes'
@@ -10,10 +10,22 @@ import ProtectedRoute from './features/auth/ProtectedRoute'
 import ForgotPasswordPage from './features/auth/ForgotPasswordPage'
 import Chatbot from './components/Chatbot'
 
+function ChatbotWrapper() {
+    const location = useLocation();
+    // Don't show admin chatbot on customer portal pages
+    const isCustomerPortal = location.pathname.startsWith('/customer-portal');
+
+    if (isCustomerPortal) {
+        return null;
+    }
+
+    return <Chatbot />;
+}
+
 function App() {
     return (
         <Router>
-            <Chatbot />
+            <ChatbotWrapper />
             <Routes>
                 <Route path="/" element={<LoginPage />} />
                 <Route path="/login" element={<LoginPage />} />

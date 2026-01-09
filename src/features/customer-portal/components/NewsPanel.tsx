@@ -88,16 +88,6 @@ export const NewsPanel = () => {
                 ))}
             </div>
 
-                <a
-                    href="https://news.google.com/search?q=automotive+industry"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="w-full mt-6 py-3 text-sm font-medium text-slate-600  hover:text-indigo-600  flex items-center justify-center gap-2 transition-colors border-t border-slate-100  pt-4"
-                >
-                    View All News
-                    <ArrowUpRight className="w-4 h-4" />
-                </a>
-            </PremiumCard>
             <a
                 href="https://news.google.com/search?q=automotive+industry"
                 target="_blank"
