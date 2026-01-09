@@ -12,10 +12,12 @@ import ServicePage from './features/service/ServicePage'
 import SettingsPage from './features/settings/SettingsPage'
 import ProtectedRoute from './features/auth/ProtectedRoute'
 import ForgotPasswordPage from './features/auth/ForgotPasswordPage'
+import Chatbot from './components/Chatbot'
 
 function App() {
     return (
         <Router>
+            <Chatbot />
             <Routes>
                 <Route path="/" element={<LoginPage />} />
                 <Route path="/login" element={<LoginPage />} />
