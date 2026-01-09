@@ -1,15 +1,26 @@
 
 import { useParams, useNavigate } from 'react-router-dom';
+import { useDispatch, useSelector } from 'react-redux';
+import { RootState, AppDispatch } from '../../../store';
+import { toggleWishlist, fetchWishlist } from '../../wishlist/wishlistSlice';
 import { allCars as cars } from '../../../data/cars';
 import { motion } from 'framer-motion';
-import { X, Calendar, ChevronRight, ChevronLeft } from 'lucide-react';
+import { X, Calendar, ChevronRight, ChevronLeft, Heart } from 'lucide-react';
 import { PremiumButton } from '../../../components/ui/PremiumButton';
 import { AutomotiveCard } from '../components/AutomotiveCard';
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 
 const CarDetailsPage = () => {
     const { carId } = useParams();
     const navigate = useNavigate();
+    const dispatch = useDispatch<AppDispatch>();
+    const wishlistItems = useSelector((state: RootState) => state.wishlist.items);
+
+    // Fetch wishlist on mount to ensure state is fresh
+    useEffect(() => {
+        dispatch(fetchWishlist());
+    }, [dispatch]);
+
     const selectedCar = cars.find(c => c.id === carId);
     const [currentImageIndex, setCurrentImageIndex] = useState(0);
 
@@ -58,6 +69,26 @@ const CarDetailsPage = () => {
                             <div className="absolute top-4 left-4 bg-white/90  backdrop-blur-md px-3 py-1 rounded-full text-xs font-bold shadow-sm lg:hidden">
                                 Tap to zoom
                             </div>
+                            <button
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    dispatch(toggleWishlist({
+                                        id: selectedCar.id,
+                                        name: selectedCar.name,
+                                        price: selectedCar.price,
+                                        image: selectedCar.images[0],
+                                        rating: selectedCar.rating || 5 // Default rating if missing
+                                    }));
+                                }}
+                                className="absolute top-4 right-4 p-3 rounded-full bg-white/90 backdrop-blur-md shadow-sm hover:bg-white transition-all group z-10"
+                            >
+                                <Heart
+                                    className={`w-5 h-5 transition-colors ${wishlistItems.some(item => item.id === selectedCar.id)
+                                        ? 'fill-rose-500 text-rose-500'
+                                        : 'text-slate-400 group-hover:text-rose-500'
+                                        }`}
+                                />
+                            </button>
                         </div>
 
                         {/* Thumbnails */}

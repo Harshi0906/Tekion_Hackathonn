@@ -7,8 +7,13 @@ import { appointmentApi } from '../services/appointmentApi';
 import { useSelector } from 'react-redux';
 import { RootState } from '../../../store';
 
+import { useDispatch } from 'react-redux';
+import { addBooking } from '../../bookings/bookingsSlice';
+
+
 const ScheduleVisitPage = () => {
     const navigate = useNavigate();
+    const dispatch = useDispatch();
     const { state } = useLocation();
     const car = state?.car;
     const [selectedDealer, setSelectedDealer] = useState<Dealer | null>(null);
@@ -29,12 +34,35 @@ const ScheduleVisitPage = () => {
                 callback: (e: any) => {
                     const date = e.detail?.date || new Date().toISOString();
                     setSelectedDate(date);
+                callback: () => {
+                    // e.detail.date is usually available in the event, but for now we simulate
+                    setSelectedDate(new Date().toISOString());
                     // Scroll to time slots when a date is picked
                     setTimeout(() => {
                         if (containerRef.current) {
                             containerRef.current.scrollTo({ top: 260, behavior: 'smooth' });
                         }
                     }, 600);
+                }
+            });
+
+            cal("on", {
+                action: "bookingSuccessful" as any,
+                callback: (e: any) => {
+                    const date = e.detail?.data?.date || e.detail?.date || new Date().toISOString();
+                    const bookingId = e.detail?.data?.uid || Math.random().toString(36).substr(2, 9);
+
+                    const newBooking = {
+                        id: bookingId,
+                        dealerName: selectedDealer?.name || 'Authorized Dealer',
+                        date: date,
+                        carName: car?.name || 'Test Drive',
+                        status: 'Scheduled' as const
+                    };
+
+                    dispatch(addBooking(newBooking));
+                    alert("Booking Confirmed via Cal.com!");
+                    navigate('/customer-portal/my-vehicles');
                 }
             });
         })();
@@ -72,6 +100,19 @@ const ScheduleVisitPage = () => {
         } finally {
             setIsSubmitting(false);
         }
+        console.log("Confirming appointment:", { dealer: selectedDealer, date: selectedDate });
+
+        const newBooking = {
+            id: Math.random().toString(36).substr(2, 9),
+            dealerName: selectedDealer.name,
+            date: selectedDate,
+            carName: car?.name || 'Test Drive',
+            status: 'Scheduled' as const
+        };
+
+        dispatch(addBooking(newBooking));
+        alert("Your request has been sent to the dealership!");
+        navigate('/customer-portal');
     };
 
     return (
@@ -131,17 +172,27 @@ const ScheduleVisitPage = () => {
             </div>
 
             {/* Confirm Floating Button */}
-            <div className={`fixed bottom-8 right-8 z-50 transition-all duration-500 transform ${selectedDate ? 'translate-y-0 opacity-100' : 'translate-y-20 opacity-0 pointer-events-none'}`}>
+            <div className={`fixed bottom-8 right-8 z-50 transition-all duration-500 transform ${selectedDealer ? 'translate-y-0 opacity-100' : 'translate-y-20 opacity-0 pointer-events-none'}`}>
                 <button
                     onClick={handleConfirm}
                     disabled={!selectedDealer || isSubmitting}
                     className={`flex items-center gap-2 px-6 py-3 rounded-full font-bold shadow-2xl ring-4 ring-white transition-all ${selectedDealer
+                    disabled={!selectedDealer || !selectedDate}
+                    className={`flex items-center gap-2 px-6 py-3 rounded-full font-bold shadow-2xl ring-4 ring-white transition-all ${selectedDealer && selectedDate
                         ? 'bg-indigo-600 text-white hover:bg-indigo-700 hover:scale-105'
                         : 'bg-slate-300 text-slate-500 cursor-not-allowed'
                         }`}
                 >
                     <span>{isSubmitting ? 'Scheduling...' : (selectedDealer ? 'Confirm Appointment' : 'Select a Dealer')}</span>
                     {selectedDealer && !isSubmitting && <Check className="w-5 h-5" />}
+                    <span>
+                        {!selectedDealer
+                            ? 'Select a Dealer'
+                            : !selectedDate
+                                ? 'Select Date & Time'
+                                : 'Confirm Appointment'}
+                    </span>
+                    {selectedDealer && selectedDate && <Check className="w-5 h-5" />}
                 </button>
             </div>
         </div>
