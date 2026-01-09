@@ -56,8 +56,10 @@ const CustomerHomePage = () => {
             <HeroSection />
 
             <div className="flex flex-col lg:flex-row gap-8">
-                {/* Left Column: Car Grid (70%) */}
-                <div className="lg:w-[70%] space-y-8">
+
+
+                {/* Left Column: Car Grid (60%) */}
+                <div className="lg:w-[60%] space-y-8">
                     <div className="flex items-center justify-between">
                         <h2 className="text-2xl font-bold text-slate-900 dark:text-white">Featured Vehicles</h2>
                         <span className="text-sm text-slate-500">
@@ -109,8 +111,8 @@ const CustomerHomePage = () => {
                     </div>
                 </div>
 
-                {/* Right Column: News Panel (30%) */}
-                <div className="lg:w-[30%] space-y-8">
+                {/* Right Column: News Panel (40%) */}
+                <div className="lg:w-[40%] space-y-8">
                     <div className="flex items-center justify-between h-[32px]"> {/* Match height of left header buttons/text */}
                         <div className="flex items-center gap-2">
                             <h2 className="text-2xl font-bold text-slate-900 dark:text-white">Industry Insights</h2>
