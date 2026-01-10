@@ -20,7 +20,8 @@ const DealershipsPage = () => {
         try {
             setLoading(true);
             setError(null);
-            const data = await dealershipApi.getAllDealerships();
+            // Use grid-based filtering to show nearby dealerships
+            const data = await dealershipApi.getDealershipsForCurrentUser(5);
             setDealerships(data);
         } catch (err: any) {
             console.error('Error fetching dealerships:', err);
@@ -85,9 +86,9 @@ const DealershipsPage = () => {
             {/* Header */}
             <div className="flex items-center justify-between">
                 <div>
-                    <h1 className="text-3xl font-bold text-slate-900">Our Dealerships</h1>
+                    <h1 className="text-3xl font-bold text-slate-900">Nearby Dealerships</h1>
                     <p className="text-slate-600 mt-1">
-                        Find a dealership near you ({dealerships.length} location{dealerships.length !== 1 ? 's' : ''})
+                        Dealerships near your location ({dealerships.length} location{dealerships.length !== 1 ? 's' : ''})
                     </p>
                 </div>
 
@@ -96,8 +97,8 @@ const DealershipsPage = () => {
                     <button
                         onClick={() => setViewMode('split')}
                         className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${viewMode === 'split'
-                                ? 'bg-white text-indigo-600 shadow-sm'
-                                : 'text-slate-600 hover:text-slate-900'
+                            ? 'bg-white text-indigo-600 shadow-sm'
+                            : 'text-slate-600 hover:text-slate-900'
                             }`}
                     >
                         Split View
@@ -105,8 +106,8 @@ const DealershipsPage = () => {
                     <button
                         onClick={() => setViewMode('map')}
                         className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${viewMode === 'map'
-                                ? 'bg-white text-indigo-600 shadow-sm'
-                                : 'text-slate-600 hover:text-slate-900'
+                            ? 'bg-white text-indigo-600 shadow-sm'
+                            : 'text-slate-600 hover:text-slate-900'
                             }`}
                     >
                         <MapIcon className="w-4 h-4 inline mr-1" />
@@ -115,8 +116,8 @@ const DealershipsPage = () => {
                     <button
                         onClick={() => setViewMode('list')}
                         className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${viewMode === 'list'
-                                ? 'bg-white text-indigo-600 shadow-sm'
-                                : 'text-slate-600 hover:text-slate-900'
+                            ? 'bg-white text-indigo-600 shadow-sm'
+                            : 'text-slate-600 hover:text-slate-900'
                             }`}
                     >
                         <List className="w-4 h-4 inline mr-1" />

@@ -1,6 +1,5 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
 import api from '../../lib/api';
-import { allCars } from '../../data/cars';
 
 export interface WishlistItem {
     id: string
@@ -31,16 +30,24 @@ export const fetchWishlist = createAsyncThunk(
             // Backend returns List<Wishlist> where each item has { id, userId, vehicleId, ... }
             const wishlistData = response.data;
 
+            // Fetch all vehicles to get rich car data
+            const vehiclesResponse = await api.get('/vehicles');
+            const vehicles = vehiclesResponse.data;
+
             // Map vehicleId to rich car data
             const items: WishlistItem[] = wishlistData.map((w: any) => {
-                const car = allCars.find(c => c.id === w.vehicleId);
-                if (car) {
+                const vehicle = vehicles.find((v: any) => v.id === w.vehicleId);
+                if (vehicle) {
+                    const displayPrice = typeof vehicle.price === 'number'
+                        ? vehicle.price
+                        : parseFloat(String(vehicle.price).replace(/[^0-9.]/g, ''));
+
                     return {
-                        id: car.id, // Use vehicleId as the ID for the wishlist item in the UI
-                        name: car.name,
-                        price: car.price,
-                        image: car.images[0],
-                        rating: car.rating
+                        id: vehicle.id,
+                        name: vehicle.name,
+                        price: `$${displayPrice.toLocaleString()}`,
+                        image: vehicle.primaryImageUrl || vehicle.imageUrls?.[0] || '',
+                        rating: vehicle.averageRating || 5
                     };
                 }
                 return null;
