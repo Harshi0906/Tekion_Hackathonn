@@ -19,8 +19,6 @@ const CustomerLayout = () => {
     const navItems = [
         { path: '/customer-portal', label: 'Home', icon: Car },
         { path: '/customer-portal/dealerships', label: 'Dealerships', icon: MapPin },
-        { path: '/customer-portal/wishlist', label: 'Wishlist', icon: Heart },
-        { path: '/customer-portal/my-vehicles', label: 'My Bookings', icon: Calendar },
         { path: '/customer-portal/wishlist', label: 'Wishlist', icon: Heart, count: wishlistItems.length },
         { path: '/customer-portal/my-vehicles', label: 'My Bookings', icon: Calendar, count: bookings.length },
     ];
@@ -115,6 +113,15 @@ const CustomerLayout = () => {
                                                 <p className="text-sm font-semibold text-slate-900">{user?.username || 'Customer Account'}</p>
                                                 <p className="text-xs text-slate-500 truncate">{user?.email || 'customer@example.com'}</p>
                                             </div>
+
+                                            <Link
+                                                to="/customer-portal/profile"
+                                                onClick={() => setIsProfileOpen(false)}
+                                                className="flex items-center gap-3 px-3 py-2 text-sm text-slate-600 hover:bg-slate-50 rounded-xl transition-colors"
+                                            >
+                                                <User className="w-4 h-4" />
+                                                My Profile
+                                            </Link>
 
                                             <Link
                                                 to="/customer-portal/my-vehicles"

@@ -7,6 +7,7 @@ import ScheduleVisitPage from './pages/ScheduleVisitPage';
 import CarDetailsPage from './pages/CarDetailsPage';
 import DealershipsPage from './pages/DealershipsPage';
 import CustomerLayout from './CustomerLayout';
+import ProfilePage from './pages/ProfilePage';
 
 const CustomerRoutes = () => {
   return (
@@ -20,10 +21,10 @@ const CustomerRoutes = () => {
         <Route path="my-vehicles" element={<MyVehiclesPage />} />
         <Route path="schedule-visit" element={<ScheduleVisitPage />} />
         <Route path="payment/:carId" element={<PaymentPage />} />
+        <Route path="profile" element={<ProfilePage />} />
       </Route>
     </Routes>
   );
 };
 
 export default CustomerRoutes;
-

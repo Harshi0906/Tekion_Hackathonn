@@ -7,6 +7,7 @@ export interface AppointmentRequest {
     status: 'SCHEDULED' | 'COMPLETED' | 'CANCELLED';
     type: 'TEST_DRIVE' | 'SERVICE' | 'CONSULTATION';
     notes?: string;
+    customerPhone?: string;
 }
 
 export interface Appointment {
@@ -19,6 +20,7 @@ export interface Appointment {
     status: 'SCHEDULED' | 'COMPLETED' | 'CANCELLED';
     type: 'TEST_DRIVE' | 'SERVICE' | 'CONSULTATION';
     notes?: string;
+    customerPhone?: string;
     createdAt: string;
     updatedAt: string;
 }
