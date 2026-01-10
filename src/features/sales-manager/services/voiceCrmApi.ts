@@ -19,6 +19,7 @@ export const voiceCrmApi = {
             {
                 headers: {
                     'Content-Type': 'multipart/form-data',
+                    'ngrok-skip-browser-warning': 'true',
                 },
             }
         );
@@ -35,6 +36,7 @@ export const voiceCrmApi = {
             {
                 headers: {
                     'Content-Type': 'application/json',
+                    'ngrok-skip-browser-warning': 'true',
                 },
             }
         );
@@ -54,7 +56,11 @@ export const voiceCrmApi = {
      * Get deals (Fetched from External Voice CRM API)
      */
     getDeals: async (): Promise<Deal[]> => {
-        const response = await axios.get<Deal[]>(`${API_BASE_URL}/api/deals`);
+        const response = await axios.get<Deal[]>(`${API_BASE_URL}/api/deals`, {
+            headers: {
+                'ngrok-skip-browser-warning': 'true',
+            },
+        });
         return response.data;
     },
 };

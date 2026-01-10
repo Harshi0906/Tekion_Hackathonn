@@ -132,7 +132,7 @@ export const DealerSelector: React.FC<DealerSelectorProps> = ({ onSelect, select
         fetchAllDealerships();
 
         // Try getting location automatically to show nearby straight away
-        // handleGetUserLocation();
+        handleGetUserLocation();
     }, []);
 
     useEffect(() => {
