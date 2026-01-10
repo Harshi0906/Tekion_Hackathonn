@@ -4,6 +4,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import { MapPin, Phone, Map, Navigation } from 'lucide-react';
 import { dealershipApi } from '../services/dealershipApi';
 import { Dealership } from '../types/dealership.types';
+import { userApi } from '../services/userApi';
 
 export interface Dealer {
     id: string;
@@ -60,9 +61,23 @@ export const DealerSelector: React.FC<DealerSelectorProps> = ({ onSelect, select
 
     const fetchAllDealerships = async () => {
         try {
-            const data = await dealershipApi.getAllDealerships();
-            // Default mapping with no user location
-            const mappedDealers = data.map(d => mapDealershipToDealer(d));
+            // Use the new for-me endpoint which handles grid-based filtering
+            console.log("Fetching dealerships using grid-based search (±5 cells)");
+            const data = await dealershipApi.getDealershipsForCurrentUser(5);
+
+            // Fetch user location to calculate distances
+            let userLat: number | undefined;
+            let userLng: number | undefined;
+            try {
+                const user = await userApi.getCurrentUser();
+                userLat = user.latitude;
+                userLng = user.longitude;
+            } catch (error) {
+                console.error("Error fetching user location:", error);
+            }
+
+            // Map dealers with distance calculation
+            const mappedDealers = data.map(d => mapDealershipToDealer(d, userLat, userLng));
             setDealers(mappedDealers);
 
             // Center map on first dealer if available
@@ -93,13 +108,13 @@ export const DealerSelector: React.FC<DealerSelectorProps> = ({ onSelect, select
                     const mappedDealers = nearbyData.map(d => mapDealershipToDealer(d, latitude, longitude));
                     setDealers(mappedDealers);
 
+                    // If no dealers found, silently fall back to grid-based search
                     if (mappedDealers.length === 0) {
-                        alert("No dealerships found nearby. Showing all dealerships.");
                         fetchAllDealerships();
                     }
                 } catch (error) {
                     console.error("Error fetching nearby dealerships:", error);
-                    // Fallback to all dealerships
+                    // Fallback to grid-based search
                     fetchAllDealerships();
                 }
 
@@ -121,18 +136,14 @@ export const DealerSelector: React.FC<DealerSelectorProps> = ({ onSelect, select
             (error) => {
                 console.error("Error getting location", error);
                 setIsLocating(false);
-                // Fallback to fetching all if location denied
-                fetchAllDealerships();
+                // Silently fail - user can try again with the button
             }
         );
     };
 
     useEffect(() => {
-        // Initialize with all dealerships first, then try geolocation
+        // Initialize with dealerships using grid-based search
         fetchAllDealerships();
-
-        // Try getting location automatically to show nearby straight away
-        handleGetUserLocation();
     }, []);
 
     useEffect(() => {
@@ -235,10 +246,15 @@ export const DealerSelector: React.FC<DealerSelectorProps> = ({ onSelect, select
     return (
         <div className="flex flex-col h-full bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm">
             <div className="px-2 py-1 border-b border-slate-100 bg-slate-50 flex justify-between items-center">
-                <h2 className="font-bold text-base text-slate-900 flex items-center">
-                    <Map className="w-5 h-5 mr-2 text-indigo-600" />
-                    Select a Dealer
-                </h2>
+                <div>
+                    <h2 className="font-bold text-base text-slate-900 flex items-center">
+                        <Map className="w-5 h-5 mr-2 text-indigo-600" />
+                        Select a Dealer
+                    </h2>
+                    <p className="text-[10px] text-slate-500 mt-0.5">
+                        Showing dealers near your location
+                    </p>
+                </div>
                 <div className="flex items-center gap-2">
                     <button
                         onClick={handleGetUserLocation}
@@ -248,7 +264,7 @@ export const DealerSelector: React.FC<DealerSelectorProps> = ({ onSelect, select
                         <Navigation className="w-4 h-4 text-indigo-600" />
                     </button>
                     <span className="text-[10px] font-medium px-2 py-1 bg-indigo-100 text-indigo-700 rounded-full">
-                        {dealers.length} locations
+                        {dealers.length} nearby
                     </span>
                 </div>
             </div>

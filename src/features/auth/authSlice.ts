@@ -11,6 +11,8 @@ export interface User {
     token: string
     accessToken?: string
     refreshToken: string
+    phoneNumber?: string
+    centroidId?: string
 }
 
 interface AuthState {
@@ -47,7 +49,8 @@ export const loginUser = createAsyncThunk(
                 email: data.email,
                 roles: data.roles,
                 token: data.token || data.accessToken,
-                refreshToken: data.refreshToken
+                refreshToken: data.refreshToken,
+                phoneNumber: data.phoneNumber
             };
             if (credentials.rememberMe) {
                 localStorage.setItem('user', JSON.stringify(user));
@@ -75,7 +78,8 @@ export const loginWithGoogle = createAsyncThunk(
                 email: data.email,
                 roles: data.roles,
                 token: data.token || data.accessToken,
-                refreshToken: data.refreshToken
+                refreshToken: data.refreshToken,
+                phoneNumber: data.phoneNumber
             };
             if (payload.rememberMe) {
                 localStorage.setItem('user', JSON.stringify(user));

@@ -4,12 +4,10 @@ import { ChevronLeft, Check } from 'lucide-react';
 import Cal, { getCalApi } from "@calcom/embed-react";
 import { DealerSelector, Dealer } from '../components/DealerSelector';
 import { appointmentApi } from '../services/appointmentApi';
-import { useSelector } from 'react-redux';
+import { useSelector, useDispatch } from 'react-redux';
 import { RootState } from '../../../store';
-
-import { useDispatch } from 'react-redux';
 import { addBooking } from '../../bookings/bookingsSlice';
-
+import { motion, AnimatePresence } from 'framer-motion';
 
 const ScheduleVisitPage = () => {
     const navigate = useNavigate();
@@ -17,26 +15,23 @@ const ScheduleVisitPage = () => {
     const { state } = useLocation();
     const car = state?.car;
     const [selectedDealer, setSelectedDealer] = useState<Dealer | null>(null);
-    const [selectedDate, setSelectedDate] = useState<string | null>(null);
-    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [isSuccess, setIsSuccess] = useState(false);
 
     const { user } = useSelector((state: RootState) => state.auth);
 
     const containerRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
+        let isMounted = true;
         (async function () {
             const cal = await getCalApi({});
+            if (!isMounted) return;
+
             cal("ui", { "styles": { "branding": { "brandColor": "#4F46E5" } }, "hideEventTypeDetails": false, "layout": "month_view" });
 
             cal("on", {
                 action: "dateSelected" as any,
                 callback: (e: any) => {
-                    const date = e.detail?.date || new Date().toISOString();
-                    setSelectedDate(date);
-                callback: () => {
-                    // e.detail.date is usually available in the event, but for now we simulate
-                    setSelectedDate(new Date().toISOString());
                     // Scroll to time slots when a date is picked
                     setTimeout(() => {
                         if (containerRef.current) {
@@ -48,76 +43,107 @@ const ScheduleVisitPage = () => {
 
             cal("on", {
                 action: "bookingSuccessful" as any,
-                callback: (e: any) => {
-                    const date = e.detail?.data?.date || e.detail?.date || new Date().toISOString();
-                    const bookingId = e.detail?.data?.uid || Math.random().toString(36).substr(2, 9);
+                callback: async (e: any) => {
+                    // Cal.com booking completed - now create our backend appointment
+                    if (!selectedDealer || !user) return;
 
-                    const newBooking = {
-                        id: bookingId,
-                        dealerName: selectedDealer?.name || 'Authorized Dealer',
-                        date: date,
-                        carName: car?.name || 'Test Drive',
-                        status: 'Scheduled' as const
-                    };
+                    const bookingData = e.detail?.data || e.detail;
+                    const date = bookingData?.date || new Date().toISOString();
+                    const customerPhone = bookingData?.responses?.phone || user.phoneNumber || '';
 
-                    dispatch(addBooking(newBooking));
-                    alert("Booking Confirmed via Cal.com!");
-                    navigate('/customer-portal/my-vehicles');
+                    try {
+                        // Create appointment in our backend
+                        await appointmentApi.createAppointment({
+                            userId: user.id || user.username,
+                            dealershipId: selectedDealer.id,
+                            salesPersonId: undefined,
+                            date: date.split('T')[0],
+                            time: date.split('T')[1]?.substring(0, 5) || '10:00',
+                            status: 'SCHEDULED',
+                            type: 'TEST_DRIVE',
+                            notes: car ? `Test drive for ${car.year} ${car.make} ${car.model}` : 'General Visit',
+                            customerPhone: customerPhone
+                        });
+
+                        // Add to local state
+                        const newBooking = {
+                            id: Math.random().toString(36).substr(2, 9),
+                            dealerName: selectedDealer?.name || 'Authorized Dealer',
+                            date: date,
+                            carName: car?.name || 'Test Drive',
+                            status: 'Scheduled' as const
+                        };
+                        dispatch(addBooking(newBooking));
+                        setIsSuccess(true);
+
+                        // Auto-dismiss success message after 5 seconds
+                        setTimeout(() => setIsSuccess(false), 5000);
+                    } catch (error) {
+                        console.error("Error creating appointment:", error);
+                        alert("Booking confirmed in calendar, but failed to notify sales team. Please contact us.");
+                    }
                 }
             });
         })();
-    }, []);
-
-    const handleConfirm = async () => {
-        if (!selectedDealer || !selectedDate) return;
-
-        if (!user) {
-            // Store return url and redirect to login
-            // For now just alert
-            alert("Please log in to schedule a visit.");
-            navigate('/login');
-            return;
-        }
-
-        setIsSubmitting(true);
-        try {
-            await appointmentApi.createAppointment({
-                userId: user.id || user.username, // Fallback if id missing
-                dealershipId: selectedDealer.id,
-                salesPersonId: undefined, // Assign automatically or later
-                date: selectedDate.split('T')[0],
-                time: selectedDate.split('T')[1]?.substring(0, 5) || '10:00', // Basic parsing
-                status: 'SCHEDULED',
-                type: 'TEST_DRIVE',
-                notes: car ? `Test drive for ${car.year} ${car.make} ${car.model}` : 'General Visit'
-            });
-
-            alert("Your visit has been scheduled successfully!");
-            navigate('/customer-portal');
-        } catch (error) {
-            console.error("Error scheduling visit:", error);
-            alert("Failed to schedule visit. Please try again.");
-        } finally {
-            setIsSubmitting(false);
-        }
-        console.log("Confirming appointment:", { dealer: selectedDealer, date: selectedDate });
-
-        const newBooking = {
-            id: Math.random().toString(36).substr(2, 9),
-            dealerName: selectedDealer.name,
-            date: selectedDate,
-            carName: car?.name || 'Test Drive',
-            status: 'Scheduled' as const
-        };
-
-        dispatch(addBooking(newBooking));
-        alert("Your request has been sent to the dealership!");
-        navigate('/customer-portal');
-    };
+        return () => { isMounted = false; };
+    }, [selectedDealer, user, car, dispatch]);
 
     return (
         <div className="min-h-screen bg-slate-50 p-4 md:p-8 font-sans">
             <div className="max-w-4xl mx-auto space-y-3">
+                <AnimatePresence>
+                    {isSuccess && (
+                        <motion.div
+                            initial={{ opacity: 0, y: -20 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0, y: -20 }}
+                            transition={{ duration: 0.3 }}
+                            className="bg-white border border-emerald-200 rounded-xl shadow-lg overflow-hidden mb-4"
+                        >
+                            <div className="bg-gradient-to-r from-emerald-500 to-emerald-600 px-4 py-3">
+                                <div className="flex items-center text-white">
+                                    <Check className="w-6 h-6 mr-2" />
+                                    <span className="font-bold text-lg">Appointment Confirmed!</span>
+                                </div>
+                            </div>
+                            <div className="p-4 space-y-3">
+                                <div className="flex items-start gap-3">
+                                    <div className="flex-shrink-0 w-5 h-5 bg-emerald-100 rounded-full flex items-center justify-center mt-0.5">
+                                        <Check className="w-3 h-3 text-emerald-600" />
+                                    </div>
+                                    <div>
+                                        <p className="font-semibold text-slate-900">Schedule Success</p>
+                                        <p className="text-sm text-slate-600">Your test drive has been booked with {selectedDealer?.name}</p>
+                                    </div>
+                                </div>
+                                <div className="flex items-start gap-3">
+                                    <div className="flex-shrink-0 w-5 h-5 bg-indigo-100 rounded-full flex items-center justify-center mt-0.5">
+                                        <Check className="w-3 h-3 text-indigo-600" />
+                                    </div>
+                                    <div>
+                                        <p className="font-semibold text-slate-900">Notification Sent</p>
+                                        <p className="text-sm text-slate-600">Sales team has been notified and will contact you shortly</p>
+                                    </div>
+                                </div>
+                                <div className="flex gap-2 pt-2">
+                                    <button
+                                        onClick={() => navigate('/customer-portal/my-vehicles')}
+                                        className="flex-1 bg-indigo-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-indigo-700 transition-colors"
+                                    >
+                                        View My Bookings
+                                    </button>
+                                    <button
+                                        onClick={() => setIsSuccess(false)}
+                                        className="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-lg font-medium transition-colors"
+                                    >
+                                        Dismiss
+                                    </button>
+                                </div>
+                            </div>
+                        </motion.div>
+                    )}
+                </AnimatePresence>
+
                 {/* Header */}
                 <div className="flex items-center justify-between">
                     <button
@@ -169,31 +195,6 @@ const ScheduleVisitPage = () => {
                         />
                     </div>
                 </div>
-            </div>
-
-            {/* Confirm Floating Button */}
-            <div className={`fixed bottom-8 right-8 z-50 transition-all duration-500 transform ${selectedDealer ? 'translate-y-0 opacity-100' : 'translate-y-20 opacity-0 pointer-events-none'}`}>
-                <button
-                    onClick={handleConfirm}
-                    disabled={!selectedDealer || isSubmitting}
-                    className={`flex items-center gap-2 px-6 py-3 rounded-full font-bold shadow-2xl ring-4 ring-white transition-all ${selectedDealer
-                    disabled={!selectedDealer || !selectedDate}
-                    className={`flex items-center gap-2 px-6 py-3 rounded-full font-bold shadow-2xl ring-4 ring-white transition-all ${selectedDealer && selectedDate
-                        ? 'bg-indigo-600 text-white hover:bg-indigo-700 hover:scale-105'
-                        : 'bg-slate-300 text-slate-500 cursor-not-allowed'
-                        }`}
-                >
-                    <span>{isSubmitting ? 'Scheduling...' : (selectedDealer ? 'Confirm Appointment' : 'Select a Dealer')}</span>
-                    {selectedDealer && !isSubmitting && <Check className="w-5 h-5" />}
-                    <span>
-                        {!selectedDealer
-                            ? 'Select a Dealer'
-                            : !selectedDate
-                                ? 'Select Date & Time'
-                                : 'Confirm Appointment'}
-                    </span>
-                    {selectedDealer && selectedDate && <Check className="w-5 h-5" />}
-                </button>
             </div>
         </div>
     );

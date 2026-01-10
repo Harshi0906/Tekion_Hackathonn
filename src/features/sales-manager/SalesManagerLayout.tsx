@@ -1,5 +1,5 @@
 import { Outlet, NavLink, useNavigate } from 'react-router-dom';
-import { LayoutDashboard, Users, Car, TrendingUp, LogOut, Mic, Bell } from 'lucide-react';
+import { LayoutDashboard, Users, Car, TrendingUp, LogOut, Mic, Bell, Store } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { notificationApi, Notification } from './services/notificationApi';
 import { useDispatch } from 'react-redux';
@@ -48,6 +48,7 @@ const SalesManagerLayout = () => {
         { to: '/sales-manager/voice-crm', icon: Mic, label: 'Voice CRM' },
         { to: '/sales-manager/leads', icon: Users, label: 'Leads' },
         { to: '/sales-manager/inventory', icon: Car, label: 'Inventory' },
+        { to: '/sales-manager/dealerships', icon: Store, label: 'Dealerships' },
         { to: '/sales-manager/team', icon: TrendingUp, label: 'Team Performance' },
     ];
 
