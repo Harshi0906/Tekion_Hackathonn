@@ -77,7 +77,7 @@ const ScheduleVisitPage = () => {
                         setIsSuccess(true);
 
                         // Auto-dismiss success message after 5 seconds
-                        setTimeout(() => setIsSuccess(false), 5000);
+                        setTimeout(() => setIsSuccess(false), 15000);
                     } catch (error) {
                         console.error("Error creating appointment:", error);
                         alert("Booking confirmed in calendar, but failed to notify sales team. Please contact us.");
