@@ -47,6 +47,8 @@ export const DealershipMap = ({
     useEffect(() => {
         if (!map.current) return;
 
+        const mapInstance = map.current; // Store in local variable for type narrowing
+
         // Clear existing markers
         Object.values(markers.current).forEach(marker => marker.remove());
         markers.current = {};
@@ -104,7 +106,7 @@ export const DealershipMap = ({
                         </div>
                     `)
                 )
-                .addTo(map.current);
+                .addTo(mapInstance);
 
             el.addEventListener('click', () => {
                 if (onDealershipSelect) {
@@ -116,12 +118,12 @@ export const DealershipMap = ({
         });
 
         // Fit bounds to show all dealers
-        if (dealerships.length > 0 && map.current) {
+        if (dealerships.length > 0) {
             const bounds = new maplibregl.LngLatBounds();
             dealerships.forEach(d => {
                 bounds.extend([d.longitude, d.latitude]);
             });
-            map.current.fitBounds(bounds, { padding: 50 });
+            mapInstance.fitBounds(bounds, { padding: 50 });
         }
     }, [dealerships, selectedDealership, onDealershipSelect]);
 
