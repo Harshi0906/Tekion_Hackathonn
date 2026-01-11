@@ -57,6 +57,9 @@ An AI-powered Voice CRM for the Automotive Industry, built with **FastAPI**, **G
     ```
     *   *Note*: If `next_action` is `wait_for_input`, the system expects a follow-up answer.
 
-### 3. Inventory
-*   **URL**: `/api/inventory`
-*   **Method**: `GET`
+### 4. Expose to Internet (Ngrok)
+To allow external websites or mobile apps to access your local API:
+1.  **Install Ngrok**: `brew install --cask ngrok`
+2.  **Authenticate**: `ngrok config add-authtoken <your-token>` (Get from dashboard.ngrok.com)
+3.  **Start Tunnel**: `ngrok http 5001`
+4.  **Copy URL**: Use the `https://....ngrok-free.app` URL as your API endpoint.
