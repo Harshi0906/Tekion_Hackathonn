@@ -21,6 +21,66 @@ class LLMService:
                 print(f"⚠️ Groq Init Error: {e}")
                 self.client = None
 
+    def check_sentence_coherence(self, text):
+        """
+        Validates if the transcribed text makes sense and is coherent.
+        Returns a dict with 'is_coherent' (bool) and 'message' (str).
+        """
+        if not self.client:
+            return {"is_coherent": True, "message": ""}  # Skip check if no client
+
+        # Skip check for very short inputs
+        if len(text.strip()) < 3:
+            return {"is_coherent": False, "message": "Input too short. Please speak clearly."}
+
+        print(f"🔍 Checking sentence coherence: '{text}'...")
+        prompt = f"""
+        You are a Speech Coherence Validator for an Automotive CRM system.
+
+        Your task is to determine if the following transcribed text is coherent and understandable.
+
+        A text is INCOHERENT if:
+        - It's complete gibberish or random sounds (e.g., "uh um ah", "blah blah", "test test test")
+        - It contains only noise words without meaning
+        - It's too fragmented to understand the intent
+        - It appears to be audio artifacts or background noise
+
+        A text is COHERENT if:
+        - It forms a complete or partial sentence with clear intent
+        - It contains recognizable words even if grammar is imperfect
+        - The user is clearly trying to communicate something (even if brief)
+
+        Respond ONLY in valid JSON format:
+        {{
+            "is_coherent": true/false,
+            "reason": "brief explanation"
+        }}
+
+        Text to validate: "{text}"
+        """
+
+        try:
+            completion = self.client.chat.completions.create(
+                messages=[{"role": "user", "content": prompt}],
+                model="llama-3.3-70b-versatile",
+                temperature=0,
+                response_format={"type": "json_object"}
+            )
+            result = json.loads(completion.choices[0].message.content.strip())
+
+            if not result.get("is_coherent", True):
+                return {
+                    "is_coherent": False,
+                    "message": "I couldn't understand that clearly. Please speak clearly and try again."
+                }
+            else:
+                return {"is_coherent": True, "message": ""}
+
+        except Exception as e:
+            print(f"⚠️ Coherence check failed: {e}")
+            # On error, assume coherent to avoid blocking valid requests
+            return {"is_coherent": True, "message": ""}
+
     def correct_transcription(self, text):
         """
         Uses Groq to fix phonetic/spelling errors in the transcription based on automotive context.
@@ -31,7 +91,7 @@ class LLMService:
         prompt = f"""
         You are an Automotive Speech Correction AI.
         Your job is to fix spelling, phonetic, and context errors in the following text.
-        
+
         Rules:
         - Fix car brand names (e.g., "Toyoda" -> "Toyota", "Hundai" -> "Hyundai", "Oca" -> "Aqua").
         - Fix model names (e.g., "Modle" -> "Model").

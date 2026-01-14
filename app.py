@@ -92,58 +92,64 @@ with st.sidebar:
     if st.button("🎤 Start Listening", type="primary", use_container_width=True):
         with st.spinner("Listening... 👂"):
             text = speech.listen_and_transcribe()
-            
-        if text:
-            # 1. Correction
-            with st.status("🔧 Processing...", expanded=True) as status:
-                st.write("Transcribed:", text)
-                corrected_text = llm.correct_transcription(text)
-                if corrected_text != text:
-                    st.write("✨ Corrected:", corrected_text)
-                
-                # 2. Intent
-                intent = llm.extract_intent(corrected_text)
-                st.json(intent)
-                status.update(label="✅ Processing Complete", state="complete")
 
-            # 3. Action Logic
-            response_msg = ""
-            if intent.get("error") == "DOMAIN_VIOLATION":
-                st.error(f"⛔️ {intent.get('message')}")
-                response_msg = f"⛔️ Blocked: {intent.get('message')}"
-            
+        if text:
+            # 1. Check Coherence
+            coherence_check = llm.check_sentence_coherence(text)
+            if not coherence_check["is_coherent"]:
+                st.error(f"🗣️ {coherence_check['message']}")
+                st.warning("Please try again and speak more clearly.")
             else:
-                action = intent.get("action_type")
-                
-                if action == "CHECK_INVENTORY":
-                    model_query = intent.get("vehicle_model")
-                    results = db.search_inventory(model_query)
-                    if results:
-                        response_msg = f"✅ Found {len(results)} {model_query}s in stock."
-                        st.session_state.last_search_results = results
-                    else:
-                        response_msg = f"❌ No {model_query} found."
-                        st.session_state.last_search_results = []
-                        
-                elif intent.get("crm_update_required"):
-                    deal_data = {
-                         "customer_info": {"name": intent.get("customer_name")},
-                         "vehicle_info": {"model": intent.get("vehicle_model")},
-                         "payment_type": intent.get("payment_type"),
-                         "status": intent.get("transaction_status")
-                    }
-                    deal_id = db.create_deal_entry({"data": deal_data}, "Voice Agent")
-                    response_msg = f"✅ Deal Created! ID: {deal_id}"
-                    st.balloons()
-            
-            # Add to History
-            st.session_state.chat_history.insert(0, {
-                "time": datetime.now().strftime("%H:%M:%S"),
-                "user": corrected_text,
-                "ai": response_msg,
-                "json": intent
-            })
-            st.rerun()
+                # 2. Correction
+                with st.status("🔧 Processing...", expanded=True) as status:
+                    st.write("Transcribed:", text)
+                    corrected_text = llm.correct_transcription(text)
+                    if corrected_text != text:
+                        st.write("✨ Corrected:", corrected_text)
+
+                    # 3. Intent
+                    intent = llm.extract_intent(corrected_text)
+                    st.json(intent)
+                    status.update(label="✅ Processing Complete", state="complete")
+
+                # 4. Action Logic
+                response_msg = ""
+                if intent.get("error") == "DOMAIN_VIOLATION":
+                    st.error(f"⛔️ {intent.get('message')}")
+                    response_msg = f"⛔️ Blocked: {intent.get('message')}"
+
+                else:
+                    action = intent.get("action_type")
+
+                    if action == "CHECK_INVENTORY":
+                        model_query = intent.get("vehicle_model")
+                        results = db.search_inventory(model_query)
+                        if results:
+                            response_msg = f"✅ Found {len(results)} {model_query}s in stock."
+                            st.session_state.last_search_results = results
+                        else:
+                            response_msg = f"❌ No {model_query} found."
+                            st.session_state.last_search_results = []
+
+                    elif intent.get("crm_update_required"):
+                        deal_data = {
+                             "customer_info": {"name": intent.get("customer_name")},
+                             "vehicle_info": {"model": intent.get("vehicle_model")},
+                             "payment_type": intent.get("payment_type"),
+                             "status": intent.get("transaction_status")
+                        }
+                        deal_id = db.create_deal_entry({"data": deal_data}, "Voice Agent")
+                        response_msg = f"✅ Deal Created! ID: {deal_id}"
+                        st.balloons()
+
+                # Add to History
+                st.session_state.chat_history.insert(0, {
+                    "time": datetime.now().strftime("%H:%M:%S"),
+                    "user": corrected_text,
+                    "ai": response_msg,
+                    "json": intent
+                })
+                st.rerun()
 
     st.markdown("---")
     res = st.text_input("✍️ Manual Input (Debug)")

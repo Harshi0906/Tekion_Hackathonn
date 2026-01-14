@@ -17,12 +17,19 @@ def run_voice_demo():
     
     # 2. Record & Transcribe
     text = speech.listen_and_transcribe()
-    
+
     if not text:
         print("❌ No text captured. Exiting.")
         return
 
     print(f"\n📝 You said: \"{text}\"")
+
+    # 2a. Check Sentence Coherence
+    coherence_check = llm.check_sentence_coherence(text)
+    if not coherence_check["is_coherent"]:
+        print(f"\n🗣️ {coherence_check['message']}")
+        print("Please try again and speak more clearly.")
+        return
 
     # 2b. Auto-Correct Transcription
     corrected_text = llm.correct_transcription(text)

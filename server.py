@@ -84,13 +84,24 @@ async def transcribe_endpoint(audio: UploadFile = File(...)):
         
         # 1. Transcribe
         raw_text = speech.transcribe_file(temp_filename)
-        
+
         if not raw_text:
             return JSONResponse(content={"status": "error", "message": "No speech detected"}, status_code=400)
 
-        # 2. Correct (Groq Llama 3)
+        # 2. Check Coherence
+        coherence_check = llm.check_sentence_coherence(raw_text)
+        if not coherence_check["is_coherent"]:
+            return JSONResponse(
+                content={
+                    "status": "error",
+                    "message": coherence_check["message"]
+                },
+                status_code=400
+            )
+
+        # 3. Correct (Groq Llama 3)
         corrected_text = llm.correct_transcription(raw_text)
-        
+
         return {"status": "success", "text": corrected_text}
 
     except Exception as e:
@@ -133,11 +144,13 @@ async def execute_endpoint(req: ExecuteRequest):
         print(f"🧠 Extracted Intent: {intent}")
         
         response_msg = ""
+        explanation = ""
         action_data = None
         action_result = None
 
         if intent.get("error") == "DOMAIN_VIOLATION":
             response_msg = f"⛔️ I cannot help with that. {intent.get('message')}"
+            explanation = "Input rejected because it is outside the automotive service domain."
         else:
             action = intent.get("action_type")
             

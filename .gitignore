@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 venv/
 __pycache__/
 *.pyc
@@ -7,7 +6,6 @@ __pycache__/
 *.db
 ffmpeg
 temp_*.webm
-=======
 
 # Logs
 logs
@@ -130,4 +128,3 @@ dist
 # Vite
 dist
 dist-ssr
->>>>>>> f354bc39c0b09edab456d90574b29b970f2e346f
